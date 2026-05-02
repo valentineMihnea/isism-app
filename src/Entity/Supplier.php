@@ -8,13 +8,8 @@ use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: SupplierRepository::class)]
-class Supplier
+class Supplier extends User
 {
-    #[ORM\Id]
-    #[ORM\GeneratedValue]
-    #[ORM\Column]
-    private ?int $id = null;
-
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $phoneNumber = null;
 
@@ -29,12 +24,11 @@ class Supplier
 
     public function __construct()
     {
+        // This is your manual change
+        $this->setRoles(['ROLE_SUPPLIER']);
+        
+        // This is the terminal's change
         $this->purchaseOrders = new ArrayCollection();
-    }
-
-    public function getId(): ?int
-    {
-        return $this->id;
     }
 
     public function getPhoneNumber(): ?string

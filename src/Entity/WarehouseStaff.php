@@ -6,15 +6,10 @@ use App\Repository\WarehouseStaffRepository;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: WarehouseStaffRepository::class)]
-class WarehouseStaff
+class WarehouseStaff extends User
 {
-    #[ORM\Id]
-    #[ORM\GeneratedValue]
-    #[ORM\Column]
-    private ?int $id = null;
-
-    public function getId(): ?int
+    public function __construct() 
     {
-        return $this->id;
+        $this->setRoles(['ROLE_STAFF']);
     }
 }
