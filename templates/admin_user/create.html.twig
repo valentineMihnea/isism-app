@@ -1,0 +1,55 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Create New User{% endblock %}
+
+{% block body %}
+    <h1>Register an account</h1>
+
+    {# Display success messages #}
+    {% for message in app.flashes('success') %}
+        <div style="color: green; margin-bottom: 15px;">{{ message }}</div>
+    {% endfor %}
+
+    {{ form_start(form) }}
+        
+        <div style="margin-bottom: 10px;">
+            {{ form_label(form.username) }}<br>
+            {{ form_widget(form.username) }}
+            <div style="color: red;">{{ form_errors(form.username) }}</div>
+        </div>
+
+        <div style="margin-bottom: 10px;">
+            {{ form_label(form.password) }}<br>
+            {{ form_widget(form.password) }}
+            
+            {# REQ-9: Reveal Password Button #}
+            <button type="button" id="toggle-password" style="margin-left: 5px;">Show</button>
+            <div style="color: red;">{{ form_errors(form.password) }}</div>
+        </div>
+
+        <div style="margin-bottom: 15px;">
+            {{ form_label(form.role) }}<br>
+            {{ form_widget(form.role) }}
+            <div style="color: red;">{{ form_errors(form.role) }}</div>
+        </div>
+
+        <button type="submit">Register</button>
+
+    {{ form_end(form) }}
+
+    <script>
+        // Simple JavaScript to toggle the password field type between 'password' and 'text'
+        const toggleButton = document.getElementById('toggle-password');
+        const passwordField = document.getElementById('user_creation_password');
+
+        toggleButton.addEventListener('click', function() {
+            if (passwordField.type === 'password') {
+                passwordField.type = 'text';
+                toggleButton.textContent = 'Hide';
+            } else {
+                passwordField.type = 'password';
+                toggleButton.textContent = 'Show';
+            }
+        });
+    </script>
+{% endblock %}
