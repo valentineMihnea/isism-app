@@ -38,11 +38,8 @@ class SupplierRegistrationType extends AbstractType
                 'constraints' => [
                     new File([
                         'maxSize' => '5M',
-                        'mimeTypes' => [
-                            'application/pdf',
-                            'application/x-pdf',
-                        ],
-                        'mimeTypesMessage' => 'Please upload a valid PDF document',
+                        'extensions' => ['pdf'],
+                        'extensionsMessage' => 'Please upload a valid PDF document',
                     ])
                 ],
             ])
