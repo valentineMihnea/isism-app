@@ -16,6 +16,9 @@ class Supplier extends User
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $email = null;
 
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $contractFilePath = null;
+
     /**
      * @var Collection<int, PurchaseOrder>
      */
@@ -51,6 +54,18 @@ class Supplier extends User
     public function setEmail(?string $email): static
     {
         $this->email = $email;
+
+        return $this;
+    }
+
+    public function getContractFilePath(): ?string
+    {
+        return $this->contractFilePath;
+    }
+
+    public function setContractFilePath(?string $contractFilePath): static
+    {
+        $this->contractFilePath = $contractFilePath;
 
         return $this;
     }
