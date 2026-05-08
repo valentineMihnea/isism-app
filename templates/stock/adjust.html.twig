@@ -1,0 +1,18 @@
+{% extends 'base.html.twig' %}
+{% block title %}Adjust Stock{% endblock %}
+{% block body %}
+    <h1>Adjust Stock for {{ product.name }}</h1>
+    <p>Current Stock: <strong>{{ product.stockCount }}</strong></p>
+
+    {% for message in app.flashes('error') %}
+        <div style="color: red; margin-bottom: 15px;">{{ message }}</div>
+    {% endfor %}
+
+    {{ form_start(form) }}
+        {{ form_row(form.adjustmentAmount) }}
+        {{ form_row(form.reason) }}
+        <button type="submit" style="margin-top: 10px;">Confirm Adjustment</button>
+    {{ form_end(form) }}
+    <br>
+    <a href="{{ path('app_stock_index') }}">Cancel</a>
+{% endblock %}

@@ -1,0 +1,30 @@
+{% extends 'base.html.twig' %}
+{% block title %}Audit Trail{% endblock %}
+{% block body %}
+    <h1>Full Audit Trail</h1>
+
+    <table border="1" cellpadding="5">
+        <tr>
+            <th>Date & Time</th>
+            <th>Staff Member</th>
+            <th>Product</th>
+            <th>Previous Qty</th>
+            <th>New Qty</th>
+            <th>Reason</th>
+        </tr>
+        {% for log in logs %}
+            <tr>
+                <td>{{ log.date|date('Y-m-d H:i:s') }}</td>
+                <td>{{ log.staff.username }}</td>
+                <td>{{ log.product.name }}</td>
+                <td>{{ log.previousQuantity }}</td>
+                <td>{{ log.newQuantity }}</td>
+                <td>{{ log.reason }}</td>
+            </tr>
+        {% else %}
+            <tr><td colspan="6">No stock movements recorded yet.</td></tr>
+        {% endfor %}
+    </table>
+    <br>
+    <a href="{{ path('app_stock_index') }}">Back to Stock List</a>
+{% endblock %}
