@@ -1,0 +1,98 @@
+<?php
+
+namespace App\Controller;
+
+use App\Entity\AuditLog;
+use App\Entity\Product;
+use App\Form\StockAdjustmentType;
+use App\Repository\AuditLogRepository;
+use App\Repository\ProductRepository;
+use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
+
+// Prevent unauthorized users (like Suppliers or guests) from accessing this entire section
+#[IsGranted('ROLE_STAFF')] 
+#[Route('/stock')]
+class StockController extends AbstractController
+{
+    // --- LIST PRODUCTS FOR ADJUSTMENT ---
+    #[Route('/', name: 'app_stock_index')]
+    public function index(ProductRepository $productRepo): Response
+    {
+        // Must restrict suppliers from seeing this
+        if ($this->isGranted('ROLE_SUPPLIER')) {
+            throw $this->createAccessDeniedException('Suppliers cannot view stock adjustments.');
+        }
+
+        return $this->render('stock/index.html.twig', [
+            'products' => $productRepo->findAll(), // 
+        ]);
+    }
+
+    // --- ADJUST STOCK ---
+    #[Route('/{id}/adjust', name: 'app_stock_adjust')]
+    public function adjust(Request $request, Product $product, EntityManagerInterface $em): Response
+    {
+        if ($this->isGranted('ROLE_SUPPLIER')) {
+            throw $this->createAccessDeniedException();
+        }
+
+        $form = $this->createForm(StockAdjustmentType::class);
+        $form->handleRequest($request);
+
+        if ($form->isSubmitted() && $form->isValid()) {
+            $adjustment = $form->get('adjustmentAmount')->getData(); // 
+            $reason = $form->get('reason')->getData(); // 
+
+            $oldQuantity = $product->getStockCount();
+            $newQuantity = $oldQuantity + $adjustment;
+
+            // Reject any outgoing movement that results in negative stock 
+            if ($newQuantity < 0) {
+                $this->addFlash('error', 'Error: This adjustment would result in a negative stock balance.');
+                return $this->redirectToRoute('app_stock_adjust', ['id' => $product->getId()]);
+            }
+
+            // Update the product
+            $product->setStockCount($newQuantity);
+
+            // Automatically log the change into the audit trail [cite: 235]
+            $log = new AuditLog();
+            $log->setProduct($product);
+            $log->setStaff($this->getUser());
+            $log->setPreviousQuantity($oldQuantity);
+            $log->setNewQuantity($newQuantity);
+            $log->setReason($reason);
+            $log->setDate(new \DateTime()); // Records date and time 
+
+            $em->persist($log);
+            $em->flush();
+
+            $this->addFlash('success', 'Stock updated and logged to audit trail successfully!');
+            return $this->redirectToRoute('app_stock_index');
+        }
+
+        return $this->render('stock/adjust.html.twig', [
+            'form' => $form->createView(),
+            'product' => $product,
+        ]);
+    }
+
+    // --- VIEW AUDIT TRAIL ---
+    #[Route('/audit-trail', name: 'app_audit_trail')]
+    public function auditTrail(AuditLogRepository $auditRepo): Response
+    {
+        if ($this->isGranted('ROLE_SUPPLIER')) {
+            throw $this->createAccessDeniedException();
+        }
+
+        return $this->render('stock/audit_trail.html.twig', [
+            // Show logs, newest first 
+            'logs' => $auditRepo->findBy([], ['date' => 'DESC']),
+        ]);
+    }
+}

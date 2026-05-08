@@ -1,0 +1,30 @@
+{% extends 'base.html.twig' %}
+{% block title %}Stock Management{% endblock %}
+{% block body %}
+    <h1>Adjust Stock Levels</h1>
+    
+    {% for message in app.flashes('success') %}
+        <div style="color: green;">{{ message }}</div>
+    {% endfor %}
+
+    <table border="1" cellpadding="5">
+        <tr>
+            <th>Product Name</th>
+            <th>Current Stock</th>
+            <th>Action</th>
+        </tr>
+        {% for product in products %}
+            <tr>
+                <td>{{ product.name }}</td>
+                <td>{{ product.stockCount }}</td>
+                <td>
+                    <a href="{{ path('app_stock_adjust', {'id': product.id}) }}">Adjust Stock</a>
+                </td>
+            </tr>
+        {% else %}
+            <tr><td colspan="3">No products found.</td></tr>
+        {% endfor %}
+    </table>
+    <br>
+    <a href="{{ path('app_audit_trail') }}">View Full Audit Trail</a>
+{% endblock %}
