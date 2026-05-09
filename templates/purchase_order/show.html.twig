@@ -1,0 +1,40 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Purchase Order Details{% endblock %}
+
+{% block body %}
+    <h1>Purchase Order #{{ purchase_order.id }}</h1>
+
+    <div class="card mb-3">
+        <div class="card-body">
+            <p><strong>Date Created:</strong> {{ purchase_order.dateCreated|date('Y-m-d H:i:s') }}</p>
+            <p><strong>Supplier:</strong> {{ purchase_order.supplier.username }}</p>
+            <p><strong>Status:</strong> {{ purchase_order.status }}</p>
+            <p><strong>Total Cost:</strong> {{ purchase_order.totalCost|number_format(2) }}</p>
+        </div>
+    </div>
+
+    <h2>Products</h2>
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Product</th>
+                <th>Quantity</th>
+                <th>Unit Price</th>
+                <th>Subtotal</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for productOrder in purchase_order.productOrders %}
+            <tr>
+                <td>{{ productOrder.product.name }}</td>
+                <td>{{ productOrder.quantity }}</td>
+                <td>{{ productOrder.unitPrice|number_format(2) }}</td>
+                <td>{{ (productOrder.quantity * productOrder.unitPrice)|number_format(2) }}</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+
+    <a href="{{ path('app_purchase_order_index') }}" class="btn btn-secondary">Back to list</a>
+{% endblock %}

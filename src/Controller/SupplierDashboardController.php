@@ -3,6 +3,7 @@
 namespace App\Controller;
 
 use App\Entity\Supplier;
+use App\Entity\PurchaseOrder;
 use App\Form\SupplierProfileType;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -44,5 +45,47 @@ class SupplierDashboardController extends AbstractController
         return $this->render('supplier_dashboard/edit.html.twig', [
             'form' => $form->createView(),
         ]);
+    }
+
+    #[Route('/purchase-order/{id}/accept', name: 'app_supplier_po_accept', methods: ['POST'])]
+    public function accept(Request $request, PurchaseOrder $purchaseOrder, EntityManagerInterface $entityManager): Response
+    {
+        if ($this->isCsrfTokenValid('accept'.$purchaseOrder->getId(), $request->getPayload()->getString('_token'))) {
+            /** @var Supplier $supplier */
+            $supplier = $this->getUser();
+
+            if ($purchaseOrder->getSupplier() !== $supplier) {
+                throw $this->createAccessDeniedException();
+            }
+
+            if ($purchaseOrder->getStatus() === PurchaseOrder::STATUS_SENT) {
+                $purchaseOrder->setStatus(PurchaseOrder::STATUS_ACCEPTED);
+                $entityManager->flush();
+                $this->addFlash('success', 'Purchase order accepted.');
+            }
+        }
+
+        return $this->redirectToRoute('app_supplier_dashboard');
+    }
+
+    #[Route('/purchase-order/{id}/reject', name: 'app_supplier_po_reject', methods: ['POST'])]
+    public function reject(Request $request, PurchaseOrder $purchaseOrder, EntityManagerInterface $entityManager): Response
+    {
+        if ($this->isCsrfTokenValid('reject'.$purchaseOrder->getId(), $request->getPayload()->getString('_token'))) {
+            /** @var Supplier $supplier */
+            $supplier = $this->getUser();
+
+            if ($purchaseOrder->getSupplier() !== $supplier) {
+                throw $this->createAccessDeniedException();
+            }
+
+            if ($purchaseOrder->getStatus() === PurchaseOrder::STATUS_SENT) {
+                $purchaseOrder->setStatus(PurchaseOrder::STATUS_REJECTED);
+                $entityManager->flush();
+                $this->addFlash('success', 'Purchase order rejected.');
+            }
+        }
+
+        return $this->redirectToRoute('app_supplier_dashboard');
     }
 }
