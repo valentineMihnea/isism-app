@@ -1,0 +1,46 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Purchase Orders{% endblock %}
+
+{% block body %}
+    <h1>Purchase Orders</h1>
+
+    <a href="{{ path('app_purchase_order_new') }}" class="btn btn-primary mb-3">Create New PO</a>
+
+    <table class="table">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Date Created</th>
+                <th>Supplier</th>
+                <th>Status</th>
+                <th>Total Cost</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for purchase_order in purchase_orders %}
+            <tr>
+                <td>{{ purchase_order.id }}</td>
+                <td>{{ purchase_order.dateCreated ? purchase_order.dateCreated|date('Y-m-d H:i:s') : '' }}</td>
+                <td>{{ purchase_order.supplier.username }}</td>
+                <td>{{ purchase_order.status }}</td>
+                <td>{{ purchase_order.totalCost|number_format(2) }}</td>
+                <td>
+                    <a href="{{ path('app_purchase_order_show', {'id': purchase_order.id}) }}" class="btn btn-sm btn-info">Show</a>
+                    {% if purchase_order.status == 'Sent' %}
+                        <form method="post" action="{{ path('app_purchase_order_cancel', {'id': purchase_order.id}) }}" style="display:inline-block">
+                            <input type="hidden" name="_token" value="{{ csrf_token('cancel' ~ purchase_order.id) }}">
+                            <button class="btn btn-sm btn-danger" onclick="return confirm('Are you sure you want to cancel this PO?')">Cancel</button>
+                        </form>
+                    {% endif %}
+                </td>
+            </tr>
+        {% else %}
+            <tr>
+                <td colspan="6">No purchase orders found.</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+{% endblock %}

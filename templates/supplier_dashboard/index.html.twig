@@ -38,6 +38,7 @@
                                 <th>Date</th>
                                 <th>Status</th>
                                 <th>Total</th>
+                                <th>Actions</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -46,11 +47,23 @@
                                 <td>{{ po.id }}</td>
                                 <td>{{ po.dateCreated|date('Y-m-d H:i') }}</td>
                                 <td><span class="badge bg-secondary">{{ po.status }}</span></td>
-                                <td>{{ po.totalCost }}</td>
+                                <td>{{ po.totalCost|number_format(2) }}</td>
+                                <td>
+                                    {% if po.status == 'Sent' %}
+                                        <form method="post" action="{{ path('app_supplier_po_accept', {'id': po.id}) }}" style="display:inline-block">
+                                            <input type="hidden" name="_token" value="{{ csrf_token('accept' ~ po.id) }}">
+                                            <button class="btn btn-sm btn-success">Accept</button>
+                                        </form>
+                                        <form method="post" action="{{ path('app_supplier_po_reject', {'id': po.id}) }}" style="display:inline-block">
+                                            <input type="hidden" name="_token" value="{{ csrf_token('reject' ~ po.id) }}">
+                                            <button class="btn btn-sm btn-danger">Reject</button>
+                                        </form>
+                                    {% endif %}
+                                </td>
                             </tr>
                         {% else %}
                             <tr>
-                                <td colspan="4" class="text-center">You have no assigned purchase orders.</td>
+                                <td colspan="5" class="text-center">You have no assigned purchase orders.</td>
                             </tr>
                         {% endfor %}
                         </tbody>

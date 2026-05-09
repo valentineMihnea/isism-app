@@ -1,0 +1,45 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}New Purchase Order{% endblock %}
+
+{% block body %}
+    <h1>Create New Purchase Order</h1>
+
+    {{ form_start(form) }}
+        {{ form_row(form.supplier) }}
+
+        <h3>Products</h3>
+        <ul class="product-orders"
+            data-index="{{ form.productOrders|length > 0 ? form.productOrders|last.vars.name + 1 : 0 }}"
+            data-prototype="{{ form_widget(form.productOrders.vars.prototype)|e('html_attr') }}"
+        >
+            {% for productOrder in form.productOrders %}
+                <li>{{ form_row(productOrder) }}</li>
+            {% endfor %}
+        </ul>
+
+        <button type="button" class="add_item_link btn btn-secondary" data-collection-holder-class="product-orders">Add a product</button>
+
+        <button class="btn btn-primary mt-3">Approve & Send</button>
+    {{ form_end(form) }}
+
+    <a href="{{ path('app_purchase_order_index') }}">Back to list</a>
+
+    <script>
+        document.querySelectorAll('.add_item_link').forEach(btn => {
+            btn.addEventListener("click", (e) => {
+                const collectionHolder = document.querySelector('.' + e.currentTarget.dataset.collectionHolderClass);
+                const item = document.createElement('li');
+                item.innerHTML = collectionHolder
+                    .dataset
+                    .prototype
+                    .replace(
+                        /__name__/g,
+                        collectionHolder.dataset.index
+                    );
+                collectionHolder.appendChild(item);
+                collectionHolder.dataset.index++;
+            });
+        });
+    </script>
+{% endblock %}

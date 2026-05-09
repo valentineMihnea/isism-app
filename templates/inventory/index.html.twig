@@ -4,6 +4,13 @@
 {% block body %}
     <h1>Inventory Management</h1>
 
+    <div style="margin-bottom: 20px;">
+        <a href="{{ path('app_purchase_order_index') }}" class="btn">View Orders</a>
+        <a href="{{ path('app_purchase_order_new') }}" class="btn">Buy Order</a>
+        <a href="{{ path('app_supplier_index') }}" class="btn">Manage Suppliers</a>
+        <a href="{{ path('app_audit_trail') }}" class="btn">View Logs</a>
+    </div>
+
     {% for message in app.flashes('success') %}
         <div style="color: green;">{{ message }}</div>
     {% endfor %}

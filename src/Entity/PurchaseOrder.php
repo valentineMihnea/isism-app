@@ -10,6 +10,12 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Entity(repositoryClass: PurchaseOrderRepository::class)]
 class PurchaseOrder
 {
+    public const STATUS_SENT = 'Sent';
+    public const STATUS_ACCEPTED = 'Accepted';
+    public const STATUS_REJECTED = 'Rejected';
+    public const STATUS_COMPLETED = 'Completed';
+    public const STATUS_CANCELLED = 'Cancelled';
+
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
@@ -31,7 +37,7 @@ class PurchaseOrder
     /**
      * @var Collection<int, ProductOrder>
      */
-    #[ORM\OneToMany(targetEntity: ProductOrder::class, mappedBy: 'purchaseOrder', orphanRemoval: true)]
+    #[ORM\OneToMany(targetEntity: ProductOrder::class, mappedBy: 'purchaseOrder', orphanRemoval: true, cascade: ['persist'])]
     private Collection $productOrders;
 
     public function __construct()
@@ -120,5 +126,15 @@ class PurchaseOrder
         }
 
         return $this;
+    }
+
+    public function calculateTotalCost(): float
+    {
+        $total = 0.0;
+        foreach ($this->productOrders as $productOrder) {
+            $total += $productOrder->getQuantity() * $productOrder->getUnitPrice();
+        }
+        $this->totalCost = $total;
+        return $total;
     }
 }
