@@ -30,6 +30,12 @@ class PurchaseOrder
     #[ORM\Column]
     private ?float $totalCost = null;
 
+    #[ORM\Column(type: 'datetime', nullable: true)]
+    private ?\DateTime $dateCompleted = null;
+
+    #[ORM\ManyToOne]
+    private ?WarehouseStaff $receivedBy = null;
+
     #[ORM\ManyToOne(inversedBy: 'purchaseOrders')]
     #[ORM\JoinColumn(nullable: false)]
     private ?Supplier $supplier = null;
@@ -94,6 +100,30 @@ class PurchaseOrder
     public function setSupplier(?Supplier $supplier): static
     {
         $this->supplier = $supplier;
+
+        return $this;
+    }
+
+    public function getDateCompleted(): ?\DateTime
+    {
+        return $this->dateCompleted;
+    }
+
+    public function setDateCompleted(?\DateTime $dateCompleted): static
+    {
+        $this->dateCompleted = $dateCompleted;
+
+        return $this;
+    }
+
+    public function getReceivedBy(): ?WarehouseStaff
+    {
+        return $this->receivedBy;
+    }
+
+    public function setReceivedBy(?WarehouseStaff $receivedBy): static
+    {
+        $this->receivedBy = $receivedBy;
 
         return $this;
     }

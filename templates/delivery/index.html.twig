@@ -1,0 +1,75 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Delivery Tracking{% endblock %}
+
+{% block body %}
+    <h1>Delivery Tracking & Receiving</h1>
+
+    {% for message in app.flashes('success') %}
+        <div class="alert alert-success">{{ message }}</div>
+    {% endfor %}
+    {% for message in app.flashes('error') %}
+        <div class="alert alert-danger">{{ message }}</div>
+    {% endfor %}
+
+    <h2>Pending Deliveries (Accepted POs)</h2>
+    <table class="table">
+        <thead>
+            <tr>
+                <th>PO #</th>
+                <th>Date Sent</th>
+                <th>Supplier</th>
+                <th>Total Cost</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for po in pending_orders %}
+            <tr>
+                <td>{{ po.id }}</td>
+                <td>{{ po.dateCreated|date('Y-m-d H:i') }}</td>
+                <td>{{ po.supplier.username }}</td>
+                <td>{{ po.totalCost|number_format(2) }}</td>
+                <td>
+                    <form method="post" action="{{ path('app_delivery_complete', {'id': po.id}) }}" onsubmit="return confirm('Mark this PO as completed and update stock?')">
+                        <input type="hidden" name="_token" value="{{ csrf_token('complete' ~ po.id) }}">
+                        <button class="btn btn-primary">Mark as Completed</button>
+                    </form>
+                </td>
+            </tr>
+        {% else %}
+            <tr>
+                <td colspan="5">No pending deliveries.</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+
+    <h2 class="mt-5">Completed Deliveries</h2>
+    <table class="table">
+        <thead>
+            <tr>
+                <th>PO #</th>
+                <th>Date Completed</th>
+                <th>Supplier</th>
+                <th>Received By</th>
+                <th>Total Cost</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for po in completed_orders %}
+            <tr>
+                <td>{{ po.id }}</td>
+                <td>{{ po.dateCompleted|date('Y-m-d H:i') }}</td>
+                <td>{{ po.supplier.username }}</td>
+                <td>{{ po.receivedBy.username }}</td>
+                <td>{{ po.totalCost|number_format(2) }}</td>
+            </tr>
+        {% else %}
+            <tr>
+                <td colspan="5">No completed deliveries.</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+{% endblock %}
