@@ -4,6 +4,8 @@ namespace App\Controller;
 
 use App\Entity\Category;
 use App\Entity\Product;
+use App\Entity\PurchaseOrder;
+use App\Entity\ProductOrder;
 use App\Form\CategoryType;
 use App\Form\ProductType;
 use App\Repository\CategoryRepository;
@@ -128,6 +130,26 @@ class InventoryController extends AbstractController
             $em->remove($product);
             $em->flush();
             $this->addFlash('success', 'Product deleted successfully!');
+        }
+        return $this->redirectToRoute('app_inventory_dashboard');
+    }
+
+    #[Route('/product/{id}/dismiss-alert', name: 'app_product_dismiss_alert', methods: ['POST'])]
+    public function dismissAlert(Request $request, Product $product, EntityManagerInterface $em): Response
+    {
+        if ($this->isCsrfTokenValid('dismiss'.$product->getId(), $request->request->get('_token'))) {
+            $product->setLowStockAlertDismissed(true);
+            $em->flush();
+        }
+        return $this->redirectToRoute('app_inventory_dashboard');
+    }
+
+    #[Route('/product/{id}/reset-alert', name: 'app_product_reset_alert', methods: ['POST'])]
+    public function resetAlert(Request $request, Product $product, EntityManagerInterface $em): Response
+    {
+        if ($this->isCsrfTokenValid('reset'.$product->getId(), $request->request->get('_token'))) {
+            $product->setLowStockAlertDismissed(false);
+            $em->flush();
         }
         return $this->redirectToRoute('app_inventory_dashboard');
     }

@@ -7,6 +7,27 @@
         <div style="color: green;">{{ message }}</div>
     {% endfor %}
 
+    {# Low Stock Alerts Section for Warehouse Staff #}
+    {% set alerts = [] %}
+    {% for product in products %}
+        {% if product.minStockThreshold is not null and product.stockCount < product.minStockThreshold %}
+            {% set alerts = alerts|merge([product]) %}
+        {% endif %}
+    {% endfor %}
+
+    {% if alerts|length > 0 %}
+        <div style="background-color: #fffbeb; border: 1px solid #f59e0b; padding: 15px; margin-bottom: 20px; border-radius: 5px;">
+            <h3 style="color: #92400e; margin-top: 0;">⚠️ Low Stock Alerts</h3>
+            <ul>
+                {% for product in alerts %}
+                    <li>
+                        <strong>{{ product.name }}</strong>: Current stock is {{ product.stockCount }}, which is below the threshold of {{ product.minStockThreshold }}.
+                    </li>
+                {% endfor %}
+            </ul>
+        </div>
+    {% endif %}
+
     <table border="1" cellpadding="5">
         <tr>
             <th>Product Name</th>
