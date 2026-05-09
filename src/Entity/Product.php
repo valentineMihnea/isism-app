@@ -31,6 +31,9 @@ class Product
     #[ORM\JoinColumn(onDelete: 'SET NULL')]
     private ?Category $category = null;
 
+    #[ORM\Column(options: ['default' => false])]
+    private bool $lowStockAlertDismissed = false;
+
     public function getId(): ?int
     {
         return $this->id;
@@ -92,6 +95,18 @@ class Product
     public function setCategory(?Category $category): static
     {
         $this->category = $category;
+
+        return $this;
+    }
+
+    public function isLowStockAlertDismissed(): bool
+    {
+        return $this->lowStockAlertDismissed;
+    }
+
+    public function setLowStockAlertDismissed(bool $lowStockAlertDismissed): static
+    {
+        $this->lowStockAlertDismissed = $lowStockAlertDismissed;
 
         return $this;
     }

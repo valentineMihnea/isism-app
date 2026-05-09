@@ -11,6 +11,54 @@
         <a href="{{ path('app_audit_trail') }}" class="btn">View Logs</a>
     </div>
 
+    {# Low Stock Alerts Section #}
+    {% set alerts = [] %}
+    {% for product in products %}
+        {% if product.minStockThreshold is not null and product.stockCount < product.minStockThreshold and not product.lowStockAlertDismissed %}
+            {% set alerts = alerts|merge([product]) %}
+        {% endif %}
+    {% endfor %}
+
+    {% if alerts|length > 0 %}
+        <div style="background-color: #fee2e2; border: 1px solid #ef4444; padding: 15px; margin-bottom: 20px; border-radius: 5px;">
+            <h3 style="color: #991b1b; margin-top: 0;">⚠️ Low Stock Alerts</h3>
+            <table style="width: 100%; border-collapse: collapse;">
+                <thead>
+                    <tr style="text-align: left; border-bottom: 1px solid #fecaca;">
+                        <th>Product</th>
+                        <th>Stock</th>
+                        <th>Min Threshold</th>
+                        <th>Suggestion</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for product in alerts %}
+                        <tr style="border-bottom: 1px solid #fecaca;">
+                            <td style="padding: 10px 0;">{{ product.name }}</td>
+                            <td>{{ product.stockCount }}</td>
+                            <td>{{ product.minStockThreshold }}</td>
+                            <td>
+                                {% if product.maxTargetStock is not null %}
+                                    Reorder {{ product.maxTargetStock - product.stockCount }} units
+                                {% else %}
+                                    N/A
+                                {% endif %}
+                            </td>
+                            <td>
+                                <form method="post" action="{{ path('app_product_dismiss_alert', {'id': product.id}) }}" style="display: inline;">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('dismiss' ~ product.id) }}">
+                                    <button type="submit" style="font-size: 12px; cursor: pointer;">Dismiss</button>
+                                </form>
+                                <a href="{{ path('app_purchase_order_new') }}" style="font-size: 12px; margin-left: 10px;">Quick Order</a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% endif %}
+
     {% for message in app.flashes('success') %}
         <div style="color: green;">{{ message }}</div>
     {% endfor %}
