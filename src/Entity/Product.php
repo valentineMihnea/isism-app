@@ -6,6 +6,8 @@ use App\Repository\ProductRepository;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
 
+use Symfony\Component\Serializer\Annotation\Groups;
+
 #[ORM\Entity(repositoryClass: ProductRepository::class)]
 #[UniqueEntity(fields: ['name'], message: 'A product with this name already exists.')]
 class Product
@@ -13,22 +15,28 @@ class Product
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
+    #[Groups(['export'])]
     private ?int $id = null;
 
     #[ORM\Column(length: 255)]
+    #[Groups(['export'])]
     private ?string $name = null;
 
     #[ORM\Column]
+    #[Groups(['export'])]
     private ?int $stockCount = null;
 
     #[ORM\Column(nullable: true)]
+    #[Groups(['export'])]
     private ?int $minStockThreshold = null;
 
     #[ORM\Column(nullable: true)]
+    #[Groups(['export'])]
     private ?int $maxTargetStock = null;
 
     #[ORM\ManyToOne(inversedBy: 'products')]
     #[ORM\JoinColumn(onDelete: 'SET NULL')]
+    #[Groups(['export'])]
     private ?Category $category = null;
 
     #[ORM\Column(options: ['default' => false])]
