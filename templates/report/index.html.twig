@@ -1,0 +1,17 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Reporting Dashboard{% endblock %}
+
+{% block body %}
+    <h1>Reporting and Analytics</h1>
+    
+    <div style="margin-bottom: 20px;">
+        <a href="{{ path('app_inventory_dashboard') }}" class="btn">Back to Inventory</a>
+    </div>
+
+    <ul>
+        <li><a href="{{ path('app_report_stock_movement') }}">Stock Movement Report</a></li>
+        <li><a href="{{ path('app_report_supplier_performance') }}">Supplier Performance Report</a></li>
+        <li><a href="{{ path('app_report_monthly_consumption') }}">Monthly Consumption Report</a></li>
+    </ul>
+{% endblock %}
