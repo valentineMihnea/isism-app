@@ -7,6 +7,7 @@
     <a href="{{ path('app_inventory_dashboard') }}">Back to Inventory</a>
 
     <div style="display: flex; gap: 50px; margin-top: 30px;">
+        {# ... (Export Data section) #}
         <div style="flex: 1; padding: 20px; border: 1px solid #ccc;">
             <h2>Export Data</h2>
             <p>Select the data type and format to download.</p>
@@ -28,6 +29,7 @@
             <p><small>* Note: XLS export provides a compatible Excel format with proper cell alignment.</small></p>
         </div>
 
+        {# ... (Import Data section) #}
         <div style="flex: 1; padding: 20px; border: 1px solid #ccc;">
             <h2>Import Data</h2>
             <p>Upload a CSV file to import products. The CSV should have the following columns: <i>name, stockCount, minThreshold, maxTarget, categoryName</i></p>
@@ -37,5 +39,40 @@
                 <button type="submit" class="btn">Start Import</button>
             {{ form_end(form) }}
         </div>
+    </div>
+
+    <div style="margin-top: 30px; padding: 20px; border: 1px solid #ccc;">
+        <h2>Database Integrity Maintenance</h2>
+        <p>Manage database backups and snapshots.</p>
+
+        <form method="post" action="{{ path('app_data_backup_create') }}" style="margin-bottom: 20px;">
+            <button type="submit" class="btn" style="background-color: #7c3aed; color: white; padding: 10px 15px; border: none; border-radius: 5px; cursor: pointer;">
+                Trigger Manual Backup
+            </button>
+        </form>
+
+        <h3>Existing Backups</h3>
+        <table border="1" cellpadding="10" style="width: 100%; border-collapse: collapse;">
+            <thead>
+                <tr>
+                    <th>Filename</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for backup in backups %}
+                    <tr>
+                        <td>{{ backup }}</td>
+                        <td>
+                            <a href="{{ path('app_data_backup_download', {'filename': backup}) }}">Download</a>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="2">No backups found.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
     </div>
 {% endblock %}
