@@ -1,0 +1,84 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Stock Movement Report{% endblock %}
+
+{% block body %}
+    <h1>Stock Movement Report</h1>
+    <a href="{{ path('app_report_index') }}">Back to Reports</a>
+
+    <div style="margin: 20px 0; padding: 15px; border: 1px solid #ccc;">
+        {{ form_start(form) }}
+            {{ form_rest(form) }}
+        {{ form_end(form) }}
+    </div>
+
+    {% if form.vars.submitted %}
+        {% if results|length > 0 %}
+            <div style="margin-bottom: 30px;">
+                <canvas id="movementChart" width="400" height="150"></canvas>
+            </div>
+
+            <table border="1" cellpadding="10" style="width: 100%; border-collapse: collapse;">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Product</th>
+                        <th>Previous Qty</th>
+                        <th>New Qty</th>
+                        <th>Change</th>
+                        <th>Reason</th>
+                        <th>Staff</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for log in results %}
+                        <tr>
+                            <td>{{ log.date|date('Y-m-d H:i') }}</td>
+                            <td>{{ log.product.name }}</td>
+                            <td>{{ log.previousQuantity }}</td>
+                            <td>{{ log.newQuantity }}</td>
+                            <td>{{ log.newQuantity - log.previousQuantity }}</td>
+                            <td>{{ log.reason }}</td>
+                            <td>{{ log.staff.username }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+            <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+            <script>
+                // Table sorting logic
+                document.querySelectorAll('th').forEach(th => th.addEventListener('click', (() => {
+                    const table = th.closest('table');
+                    const tbody = table.querySelector('tbody');
+                    Array.from(tbody.querySelectorAll('tr'))
+                        .sort(comparer(Array.from(th.parentNode.children).indexOf(th), this.asc = !this.asc))
+                        .forEach(tr => tbody.appendChild(tr));
+                })));
+                const getCellValue = (tr, idx) => tr.children[idx].innerText || tr.children[idx].textContent;
+                const comparer = (idx, asc) => (a, b) => ((v1, v2) => 
+                    v1 !== '' && v2 !== '' && !isNaN(v1) && !isNaN(v2) ? v1 - v2 : v1.toString().localeCompare(v2)
+                )(getCellValue(asc ? a : b, idx), getCellValue(asc ? b : a, idx));
+
+                const ctx = document.getElementById('movementChart').getContext('2d');
+                const labels = {{ results|reverse|map(l => l.date|date('m-d H:i'))|json_encode|raw }};
+                const data = {{ results|reverse|map(l => l.newQuantity - l.previousQuantity)|json_encode|raw }};
+                
+                new Chart(ctx, {
+                    type: 'line',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            label: 'Stock Change',
+                            data: data,
+                            borderColor: 'rgb(75, 192, 192)',
+                            tension: 0.1
+                        }]
+                    }
+                });
+            </script>
+        {% else %}
+            <p>No data found for this period.</p>
+        {% endif %}
+    {% endif %}
+{% endblock %}

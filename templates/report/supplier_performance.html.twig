@@ -1,0 +1,88 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Supplier Performance Report{% endblock %}
+
+{% block body %}
+    <h1>Supplier Performance Report</h1>
+    <a href="{{ path('app_report_index') }}">Back to Reports</a>
+
+    <div style="margin: 20px 0; padding: 15px; border: 1px solid #ccc;">
+        {{ form_start(form) }}
+            {# We don't need product filter for supplier performance usually, but we keep the form consistent #}
+            {{ form_row(form.startDate) }}
+            {{ form_row(form.endDate) }}
+            {{ form_row(form.generate) }}
+            <div style="display:none">{{ form_row(form.product) }}</div>
+        {{ form_end(form) }}
+    </div>
+
+    {% if form.vars.submitted %}
+        {% if results|length > 0 %}
+            <div style="margin-bottom: 30px;">
+                <canvas id="performanceChart" width="400" height="150"></canvas>
+            </div>
+
+            <table border="1" cellpadding="10" style="width: 100%; border-collapse: collapse;">
+                <thead>
+                    <tr>
+                        <th>Supplier Name</th>
+                        <th>Orders Delivered</th>
+                        <th>Total Spent</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in results %}
+                        <tr>
+                            <td>{{ row.supplierName }}</td>
+                            <td>{{ row.orderCount }}</td>
+                            <td>{{ row.totalSpent|number_format(2) }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+            <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+            <script>
+                // Table sorting logic
+                document.querySelectorAll('th').forEach(th => th.addEventListener('click', (() => {
+                    const table = th.closest('table');
+                    const tbody = table.querySelector('tbody');
+                    Array.from(tbody.querySelectorAll('tr'))
+                        .sort(comparer(Array.from(th.parentNode.children).indexOf(th), this.asc = !this.asc))
+                        .forEach(tr => tbody.appendChild(tr));
+                })));
+                const getCellValue = (tr, idx) => tr.children[idx].innerText || tr.children[idx].textContent;
+                const comparer = (idx, asc) => (a, b) => ((v1, v2) => 
+                    v1 !== '' && v2 !== '' && !isNaN(v1) && !isNaN(v2) ? v1 - v2 : v1.toString().localeCompare(v2)
+                )(getCellValue(asc ? a : b, idx), getCellValue(asc ? b : a, idx));
+
+                const ctx = document.getElementById('performanceChart').getContext('2d');
+                const labels = {{ results|map(r => r.supplierName)|json_encode|raw }};
+                const data = {{ results|map(r => r.orderCount)|json_encode|raw }};
+                
+                new Chart(ctx, {
+                    type: 'bar',
+                    data: {
+                        labels: labels,
+                        datasets: [{
+                            label: 'Orders Delivered',
+                            data: data,
+                            backgroundColor: 'rgba(54, 162, 235, 0.2)',
+                            borderColor: 'rgb(54, 162, 235)',
+                            borderWidth: 1
+                        }]
+                    },
+                    options: {
+                        scales: {
+                            y: {
+                                beginAtZero: true
+                            }
+                        }
+                    }
+                });
+            </script>
+        {% else %}
+            <p>No data found for this period.</p>
+        {% endif %}
+    {% endif %}
+{% endblock %}

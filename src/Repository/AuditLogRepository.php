@@ -31,13 +31,20 @@ class AuditLogRepository extends ServiceEntityRepository
     //        ;
     //    }
 
-    //    public function findOneBySomeField($value): ?AuditLog
-    //    {
-    //        return $this->createQueryBuilder('a')
-    //            ->andWhere('a.exampleField = :val')
-    //            ->setParameter('val', $value)
-    //            ->getQuery()
-    //            ->getOneOrNullResult()
-    //        ;
-    //    }
+    public function findMovementReport(\DateTimeInterface $start, \DateTimeInterface $end, ?\App\Entity\Product $product = null): array
+    {
+        $qb = $this->createQueryBuilder('a')
+            ->andWhere('a.date >= :start')
+            ->andWhere('a.date <= :end')
+            ->setParameter('start', $start)
+            ->setParameter('end', $end)
+            ->orderBy('a.date', 'DESC');
+
+        if ($product) {
+            $qb->andWhere('a.product = :product')
+               ->setParameter('product', $product);
+        }
+
+        return $qb->getQuery()->getResult();
+    }
 }
