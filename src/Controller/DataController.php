@@ -7,11 +7,14 @@ use App\Form\DataImportType;
 use App\Repository\CategoryRepository;
 use App\Repository\ProductRepository;
 use App\Repository\SupplierRepository;
+use App\Service\DatabaseBackupService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpFoundation\ResponseHeaderBag;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Component\Serializer\SerializerInterface;
@@ -21,12 +24,13 @@ use Symfony\Component\Serializer\SerializerInterface;
 class DataController extends AbstractController
 {
     #[Route('/', name: 'app_data_index')]
-    public function index(Request $request, EntityManagerInterface $em, CategoryRepository $categoryRepo): Response
+    public function index(Request $request, EntityManagerInterface $em, CategoryRepository $categoryRepo, DatabaseBackupService $backupService): Response
     {
         $form = $this->createForm(DataImportType::class);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
+            // ... (existing import logic)
             /** @var UploadedFile $file */
             $file = $form->get('importFile')->getData();
 
@@ -67,7 +71,33 @@ class DataController extends AbstractController
 
         return $this->render('data/index.html.twig', [
             'form' => $form->createView(),
+            'backups' => $backupService->listBackups(),
         ]);
+    }
+
+    #[Route('/backup/create', name: 'app_data_backup_create', methods: ['POST'])]
+    public function createBackup(DatabaseBackupService $backupService): Response
+    {
+        try {
+            $filename = $backupService->createBackup();
+            $this->addFlash('success', 'Database backup created: ' . $filename);
+        } catch (\Exception $e) {
+            $this->addFlash('error', 'Backup failed: ' . $e->getMessage());
+        }
+
+        return $this->redirectToRoute('app_data_index');
+    }
+
+    #[Route('/backup/download/{filename}', name: 'app_data_backup_download')]
+    public function downloadBackup(string $filename, DatabaseBackupService $backupService): Response
+    {
+        $path = $backupService->getBackupPath($filename);
+        
+        if (!file_exists($path)) {
+            throw $this->createNotFoundException('Backup file not found.');
+        }
+
+        return $this->file($path, $filename, ResponseHeaderBag::DISPOSITION_ATTACHMENT);
     }
 
     #[Route('/export/{type}/{format}', name: 'app_data_export')]
