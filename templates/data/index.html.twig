@@ -1,0 +1,41 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Data Import and Export{% endblock %}
+
+{% block body %}
+    <h1>Data Import and Export</h1>
+    <a href="{{ path('app_inventory_dashboard') }}">Back to Inventory</a>
+
+    <div style="display: flex; gap: 50px; margin-top: 30px;">
+        <div style="flex: 1; padding: 20px; border: 1px solid #ccc;">
+            <h2>Export Data</h2>
+            <p>Select the data type and format to download.</p>
+            
+            <div style="margin-bottom: 20px;">
+                <h3>Products</h3>
+                <a href="{{ path('app_data_export', {'type': 'products', 'format': 'csv'}) }}" class="btn">Export CSV</a>
+                <a href="{{ path('app_data_export', {'type': 'products', 'format': 'xml'}) }}" class="btn">Export XML</a>
+                <a href="{{ path('app_data_export', {'type': 'products', 'format': 'xls'}) }}" class="btn">Export XLS</a>
+            </div>
+
+            <div style="margin-bottom: 20px;">
+                <h3>Suppliers</h3>
+                <a href="{{ path('app_data_export', {'type': 'suppliers', 'format': 'csv'}) }}" class="btn">Export CSV</a>
+                <a href="{{ path('app_data_export', {'type': 'suppliers', 'format': 'xml'}) }}" class="btn">Export XML</a>
+                <a href="{{ path('app_data_export', {'type': 'suppliers', 'format': 'xls'}) }}" class="btn">Export XLS</a>
+            </div>
+            
+            <p><small>* Note: XLS export provides a compatible Excel format with proper cell alignment.</small></p>
+        </div>
+
+        <div style="flex: 1; padding: 20px; border: 1px solid #ccc;">
+            <h2>Import Data</h2>
+            <p>Upload a CSV file to import products. The CSV should have the following columns: <i>name, stockCount, minThreshold, maxTarget, categoryName</i></p>
+            
+            {{ form_start(form) }}
+                {{ form_row(form.importFile) }}
+                <button type="submit" class="btn">Start Import</button>
+            {{ form_end(form) }}
+        </div>
+    </div>
+{% endblock %}
