@@ -20,6 +20,9 @@ security:
             lazy: true
             provider: app_user_provider
             custom_authenticator: App\Security\AppCustomAuthenticator
+            login_throttling:
+                max_attempts: 3
+                interval: '15 minutes'
             logout:
                 path: app_logout
                 # where to redirect after logout
