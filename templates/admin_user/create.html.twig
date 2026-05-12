@@ -1,55 +1,59 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Create New User{% endblock %}
+{% block title %}Manage Users - ISISM{% endblock %}
 
 {% block body %}
-    <h1>Register an account</h1>
-
-    {# Display success messages #}
-    {% for message in app.flashes('success') %}
-        <div style="color: green; margin-bottom: 15px;">{{ message }}</div>
-    {% endfor %}
-
-    {{ form_start(form) }}
-        
-        <div style="margin-bottom: 10px;">
-            {{ form_label(form.username) }}<br>
-            {{ form_widget(form.username) }}
-            <div style="color: red;">{{ form_errors(form.username) }}</div>
+    <div class="card" style="max-width: 500px; margin: 2rem auto;">
+        <div class="card-header">
+            Register New Account
         </div>
+        <div class="card-body">
+            {{ form_start(form) }}
+                
+                <div class="form-group">
+                    {{ form_label(form.username, 'Username', {'label_attr': {'class': 'form-label'}}) }}
+                    {{ form_widget(form.username, {'attr': {'class': 'form-control'}}) }}
+                    <div style="color: var(--danger-color); font-size: 0.75rem;">{{ form_errors(form.username) }}</div>
+                </div>
 
-        <div style="margin-bottom: 10px;">
-            {{ form_label(form.password) }}<br>
-            {{ form_widget(form.password) }}
-            
-            {# REQ-9: Reveal Password Button #}
-            <button type="button" id="toggle-password" style="margin-left: 5px;">Show</button>
-            <div style="color: red;">{{ form_errors(form.password) }}</div>
+                <div class="form-group">
+                    {{ form_label(form.password, 'Password', {'label_attr': {'class': 'form-label'}}) }}
+                    <div style="display: flex; gap: 0.5rem;">
+                        {{ form_widget(form.password, {'attr': {'class': 'form-control'}}) }}
+                        <button type="button" id="toggle-password" class="btn btn-secondary" style="padding: 0 1rem;">Show</button>
+                    </div>
+                    <div style="color: var(--danger-color); font-size: 0.75rem;">{{ form_errors(form.password) }}</div>
+                </div>
+
+                <div class="form-group">
+                    {{ form_label(form.role, 'Access Role', {'label_attr': {'class': 'form-label'}}) }}
+                    {{ form_widget(form.role, {'attr': {'class': 'form-control'}}) }}
+                    <div style="color: var(--danger-color); font-size: 0.75rem;">{{ form_errors(form.role) }}</div>
+                </div>
+
+                <div class="mt-4 flex-between">
+                    <a href="{{ path('app_home') }}" class="btn btn-secondary">Cancel</a>
+                    <button type="submit" class="btn btn-primary">Create User Account</button>
+                </div>
+
+            {{ form_end(form) }}
         </div>
-
-        <div style="margin-bottom: 15px;">
-            {{ form_label(form.role) }}<br>
-            {{ form_widget(form.role) }}
-            <div style="color: red;">{{ form_errors(form.role) }}</div>
-        </div>
-
-        <button type="submit">Register</button>
-
-    {{ form_end(form) }}
+    </div>
 
     <script>
-        // Simple JavaScript to toggle the password field type between 'password' and 'text'
         const toggleButton = document.getElementById('toggle-password');
-        const passwordField = document.getElementById('user_creation_password');
-
-        toggleButton.addEventListener('click', function() {
-            if (passwordField.type === 'password') {
-                passwordField.type = 'text';
-                toggleButton.textContent = 'Hide';
-            } else {
-                passwordField.type = 'password';
-                toggleButton.textContent = 'Show';
-            }
-        });
+        
+        if (toggleButton) {
+            toggleButton.addEventListener('click', function() {
+                const passwordField = this.previousElementSibling;
+                if (passwordField.type === 'password') {
+                    passwordField.type = 'text';
+                    toggleButton.textContent = 'Hide';
+                } else {
+                    passwordField.type = 'password';
+                    toggleButton.textContent = 'Show';
+                }
+            });
+        }
     </script>
 {% endblock %}

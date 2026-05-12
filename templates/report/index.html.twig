@@ -1,17 +1,31 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Reporting Dashboard{% endblock %}
+{% block title %}Reporting Dashboard - ISISM{% endblock %}
 
 {% block body %}
-    <h1>Reporting and Analytics</h1>
-    
-    <div style="margin-bottom: 20px;">
-        <a href="{{ path('app_inventory_dashboard') }}" class="btn">Back to Inventory</a>
+    <div class="flex-between mb-4">
+        <h1>Reporting and Analytics</h1>
+        <a href="{{ path('app_inventory_dashboard') }}" class="btn btn-secondary">Back to Inventory</a>
     </div>
 
-    <ul>
-        <li><a href="{{ path('app_report_stock_movement') }}">Stock Movement Report</a></li>
-        <li><a href="{{ path('app_report_supplier_performance') }}">Supplier Performance Report</a></li>
-        <li><a href="{{ path('app_report_monthly_consumption') }}">Monthly Consumption Report</a></li>
-    </ul>
+    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1.5rem;">
+        <a href="{{ path('app_report_stock_movement') }}" class="card" style="text-decoration: none; color: inherit;">
+            <div class="card-body">
+                <h3 style="color: var(--primary-color);">Stock Movement Report</h3>
+                <p style="color: var(--text-muted); font-size: 0.875rem;">Analyze physical changes in inventory and audit trails over time.</p>
+            </div>
+        </a>
+        <a href="{{ path('app_report_supplier_performance') }}" class="card" style="text-decoration: none; color: inherit;">
+            <div class="card-body">
+                <h3 style="color: var(--primary-color);">Supplier Performance</h3>
+                <p style="color: var(--text-muted); font-size: 0.875rem;">Track order fulfillment rates and spending per supplier.</p>
+            </div>
+        </a>
+        <a href="{{ path('app_report_monthly_consumption') }}" class="card" style="text-decoration: none; color: inherit;">
+            <div class="card-body">
+                <h3 style="color: var(--primary-color);">Monthly Consumption</h3>
+                <p style="color: var(--text-muted); font-size: 0.875rem;">Visualize spending patterns and product usage trends.</p>
+            </div>
+        </a>
+    </div>
 {% endblock %}

@@ -1,46 +1,60 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Purchase Orders{% endblock %}
+{% block title %}Purchase Orders - ISISM{% endblock %}
 
 {% block body %}
-    <h1>Purchase Orders</h1>
+    <div class="flex-between mb-4">
+        <h1>Purchase Orders</h1>
+        <a href="{{ path('app_purchase_order_new') }}" class="btn btn-primary">Create New PO</a>
+    </div>
 
-    <a href="{{ path('app_purchase_order_new') }}" class="btn btn-primary mb-3">Create New PO</a>
-
-    <table class="table">
-        <thead>
-            <tr>
-                <th>ID</th>
-                <th>Date Created</th>
-                <th>Supplier</th>
-                <th>Status</th>
-                <th>Total Cost</th>
-                <th>Actions</th>
-            </tr>
-        </thead>
-        <tbody>
-        {% for purchase_order in purchase_orders %}
-            <tr>
-                <td>{{ purchase_order.id }}</td>
-                <td>{{ purchase_order.dateCreated ? purchase_order.dateCreated|date('Y-m-d H:i:s') : '' }}</td>
-                <td>{{ purchase_order.supplier.username }}</td>
-                <td>{{ purchase_order.status }}</td>
-                <td>{{ purchase_order.totalCost|number_format(2) }}</td>
-                <td>
-                    <a href="{{ path('app_purchase_order_show', {'id': purchase_order.id}) }}" class="btn btn-sm btn-info">Show</a>
-                    {% if purchase_order.status == 'Sent' %}
-                        <form method="post" action="{{ path('app_purchase_order_cancel', {'id': purchase_order.id}) }}" style="display:inline-block">
-                            <input type="hidden" name="_token" value="{{ csrf_token('cancel' ~ purchase_order.id) }}">
-                            <button class="btn btn-sm btn-danger" onclick="return confirm('Are you sure you want to cancel this PO?')">Cancel</button>
-                        </form>
-                    {% endif %}
-                </td>
-            </tr>
-        {% else %}
-            <tr>
-                <td colspan="6">No purchase orders found.</td>
-            </tr>
-        {% endfor %}
-        </tbody>
-    </table>
+    <div class="card">
+        <div class="card-body" style="padding: 0;">
+            <div class="table-container">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Date Created</th>
+                            <th>Supplier</th>
+                            <th>Status</th>
+                            <th>Total Cost</th>
+                            <th style="text-align: right;">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    {% for purchase_order in purchase_orders %}
+                        <tr>
+                            <td><strong>#{{ purchase_order.id }}</strong></td>
+                            <td><span style="font-size: 0.8rem; color: var(--text-muted);">{{ purchase_order.dateCreated ? purchase_order.dateCreated|date('Y-m-d H:i:s') : '' }}</span></td>
+                            <td>{{ purchase_order.supplier.username }}</td>
+                            <td>
+                                {% set status_color = purchase_order.status == 'Sent' ? 'var(--primary-color)' : (purchase_order.status == 'Completed' ? 'var(--success-color)' : (purchase_order.status == 'Cancelled' ? 'var(--danger-color)' : 'var(--secondary-color)')) %}
+                                <span class="btn" style="padding: 0.125rem 0.5rem; font-size: 0.7rem; pointer-events: none; background-color: transparent; border-color: {{ status_color }}; color: {{ status_color }};">
+                                    {{ purchase_order.status }}
+                                </span>
+                            </td>
+                            <td style="font-weight: 600;">{{ purchase_order.totalCost|number_format(2) }}</td>
+                            <td style="text-align: right;">
+                                <div style="display: flex; gap: 0.5rem; justify-content: flex-end;">
+                                    <a href="{{ path('app_purchase_order_show', {'id': purchase_order.id}) }}" class="btn btn-secondary" style="padding: 0.25rem 0.5rem; font-size: 0.75rem;">Show Details</a>
+                                    {% if purchase_order.status == 'Sent' %}
+                                        <form method="post" action="{{ path('app_purchase_order_cancel', {'id': purchase_order.id}) }}" onsubmit="return confirm('Are you sure you want to cancel this PO?')">
+                                            <input type="hidden" name="_token" value="{{ csrf_token('cancel' ~ purchase_order.id) }}">
+                                            <button class="btn btn-danger" style="padding: 0.25rem 0.5rem; font-size: 0.75rem;">Cancel</button>
+                                        </form>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td colspan="6" style="text-align: center; color: var(--text-muted);">No purchase orders found.</td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
 {% endblock %}

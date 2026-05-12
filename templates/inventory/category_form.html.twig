@@ -1,13 +1,27 @@
 {% extends 'base.html.twig' %}
-{% block title %}New Category{% endblock %}
+{% block title %}{{ form.vars.value.id ? 'Edit' : 'New' }} Category - ISISM{% endblock %}
 {% block body %}
-    <h1>Create Category</h1>
-    
-    {{ form_start(form) }}
-        {{ form_widget(form) }}
-        <button type="submit" style="margin-top: 15px; padding: 5px 15px;">Create Category</button>
-    {{ form_end(form) }}
-    
-    <br><br>
-    <a href="{{ path('app_inventory_dashboard') }}">Back to Dashboard</a>
+    <div class="card" style="max-width: 600px; margin: 2rem auto;">
+        <div class="card-header">
+            {{ form.vars.value.id ? 'Edit Category: ' ~ form.vars.value.name : 'Create New Category' }}
+        </div>
+        <div class="card-body">
+            {{ form_start(form) }}
+                {% for row in form %}
+                    {% if row.vars.name != '_token' %}
+                        <div class="form-group">
+                            {{ form_label(row, null, {'label_attr': {'class': 'form-label'}}) }}
+                            {{ form_widget(row, {'attr': {'class': 'form-control'}}) }}
+                            {{ form_errors(row) }}
+                        </div>
+                    {% endif %}
+                {% endfor %}
+                
+                <div class="mt-4 flex-between">
+                    <a href="{{ path('app_inventory_dashboard') }}" class="btn btn-secondary">Back to List</a>
+                    <button type="submit" class="btn btn-primary">{{ form.vars.value.id ? 'Update' : 'Create' }} Category</button>
+                </div>
+            {{ form_end(form) }}
+        </div>
+    </div>
 {% endblock %}

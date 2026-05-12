@@ -1,75 +1,83 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Delivery Tracking{% endblock %}
+{% block title %}Delivery Tracking - ISISM{% endblock %}
 
 {% block body %}
-    <h1>Delivery Tracking & Receiving</h1>
+    <div class="flex-between mb-4">
+        <h1>Delivery Tracking & Receiving</h1>
+        <a href="{{ path('app_stock_index') }}" class="btn btn-secondary">Back to Stock Control</a>
+    </div>
 
-    {% for message in app.flashes('success') %}
-        <div class="alert alert-success">{{ message }}</div>
-    {% endfor %}
-    {% for message in app.flashes('error') %}
-        <div class="alert alert-danger">{{ message }}</div>
-    {% endfor %}
+    <div class="card mb-4">
+        <div class="card-header">Pending Deliveries (Accepted POs)</div>
+        <div class="card-body" style="padding: 0;">
+            <div class="table-container">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>PO #</th>
+                            <th>Date Sent</th>
+                            <th>Supplier</th>
+                            <th>Total Cost</th>
+                            <th style="text-align: right;">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    {% for po in pending_orders %}
+                        <tr>
+                            <td><strong>#{{ po.id }}</strong></td>
+                            <td><span style="font-size: 0.8rem; color: var(--text-muted);">{{ po.dateCreated|date('Y-m-d H:i') }}</span></td>
+                            <td>{{ po.supplier.username }}</td>
+                            <td>{{ po.totalCost|number_format(2) }}</td>
+                            <td style="text-align: right;">
+                                <form method="post" action="{{ path('app_delivery_complete', {'id': po.id}) }}" onsubmit="return confirm('Mark this PO as completed and update stock?')">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('complete' ~ po.id) }}">
+                                    <button class="btn btn-primary" style="padding: 0.25rem 0.5rem; font-size: 0.75rem;">Mark as Completed</button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td colspan="5" style="text-align: center; color: var(--text-muted);">No pending deliveries.</td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
 
-    <h2>Pending Deliveries (Accepted POs)</h2>
-    <table class="table">
-        <thead>
-            <tr>
-                <th>PO #</th>
-                <th>Date Sent</th>
-                <th>Supplier</th>
-                <th>Total Cost</th>
-                <th>Actions</th>
-            </tr>
-        </thead>
-        <tbody>
-        {% for po in pending_orders %}
-            <tr>
-                <td>{{ po.id }}</td>
-                <td>{{ po.dateCreated|date('Y-m-d H:i') }}</td>
-                <td>{{ po.supplier.username }}</td>
-                <td>{{ po.totalCost|number_format(2) }}</td>
-                <td>
-                    <form method="post" action="{{ path('app_delivery_complete', {'id': po.id}) }}" onsubmit="return confirm('Mark this PO as completed and update stock?')">
-                        <input type="hidden" name="_token" value="{{ csrf_token('complete' ~ po.id) }}">
-                        <button class="btn btn-primary">Mark as Completed</button>
-                    </form>
-                </td>
-            </tr>
-        {% else %}
-            <tr>
-                <td colspan="5">No pending deliveries.</td>
-            </tr>
-        {% endfor %}
-        </tbody>
-    </table>
-
-    <h2 class="mt-5">Completed Deliveries</h2>
-    <table class="table">
-        <thead>
-            <tr>
-                <th>PO #</th>
-                <th>Date Completed</th>
-                <th>Supplier</th>
-                <th>Received By</th>
-                <th>Total Cost</th>
-            </tr>
-        </thead>
-        <tbody>
-        {% for po in completed_orders %}
-            <tr>
-                <td>{{ po.id }}</td>
-                <td>{{ po.dateCompleted|date('Y-m-d H:i') }}</td>
-                <td>{{ po.supplier.username }}</td>
-                <td>{{ po.receivedBy.username }}</td>
-                <td>{{ po.totalCost|number_format(2) }}</td>
-            </tr>
-        {% else %}
-            <tr>
-                <td colspan="5">No completed deliveries.</td>
-            </tr>
-        {% endfor %}
-        </tbody>
-    </table>
+    <div class="card">
+        <div class="card-header">Completed Deliveries</div>
+        <div class="card-body" style="padding: 0;">
+            <div class="table-container">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>PO #</th>
+                            <th>Date Completed</th>
+                            <th>Supplier</th>
+                            <th>Received By</th>
+                            <th style="text-align: right;">Total Cost</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    {% for po in completed_orders %}
+                        <tr>
+                            <td><strong>#{{ po.id }}</strong></td>
+                            <td><span style="font-size: 0.8rem; color: var(--text-muted);">{{ po.dateCompleted|date('Y-m-d H:i') }}</span></td>
+                            <td>{{ po.supplier.username }}</td>
+                            <td><span class="btn btn-secondary" style="padding: 0.125rem 0.5rem; font-size: 0.75rem; pointer-events: none;">{{ po.receivedBy.username }}</span></td>
+                            <td style="text-align: right; font-weight: 600;">{{ po.totalCost|number_format(2) }}</td>
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td colspan="5" style="text-align: center; color: var(--text-muted);">No completed deliveries.</td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
 {% endblock %}

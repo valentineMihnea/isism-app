@@ -33,8 +33,8 @@ class PurchaseOrder
     #[ORM\Column(type: 'datetime', nullable: true)]
     private ?\DateTime $dateCompleted = null;
 
-    #[ORM\ManyToOne]
-    private ?WarehouseStaff $receivedBy = null;
+    #[ORM\ManyToOne(targetEntity: User::class)]
+    private ?User $receivedBy = null;
 
     #[ORM\ManyToOne(inversedBy: 'purchaseOrders')]
     #[ORM\JoinColumn(nullable: false)]
@@ -116,12 +116,12 @@ class PurchaseOrder
         return $this;
     }
 
-    public function getReceivedBy(): ?WarehouseStaff
+    public function getReceivedBy(): ?User
     {
         return $this->receivedBy;
     }
 
-    public function setReceivedBy(?WarehouseStaff $receivedBy): static
+    public function setReceivedBy(?User $receivedBy): static
     {
         $this->receivedBy = $receivedBy;
 

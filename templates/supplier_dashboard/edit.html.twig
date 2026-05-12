@@ -1,28 +1,29 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Edit Profile{% endblock %}
+{% block title %}Edit Profile - ISISM{% endblock %}
 
 {% block body %}
-<div class="container mt-4">
-    <div class="row justify-content-center">
-        <div class="col-md-6">
-            <div class="card">
-                <div class="card-header bg-primary text-white">
-                    <h2 class="mb-0">Update Contact Information</h2>
-                </div>
-                <div class="card-body">
-                    {{ form_start(form) }}
-                        {{ form_row(form.email) }}
-                        {{ form_row(form.phoneNumber) }}
-                        
-                        <div class="mt-4">
-                            <button class="btn btn-success">Update Profile</button>
-                            <a href="{{ path('app_supplier_dashboard') }}" class="btn btn-secondary">Cancel</a>
+    <div class="card" style="max-width: 500px; margin: 2rem auto;">
+        <div class="card-header">
+            Update Contact Information
+        </div>
+        <div class="card-body">
+            {{ form_start(form) }}
+                {% for row in form %}
+                    {% if row.vars.name != '_token' %}
+                        <div class="form-group">
+                            {{ form_label(row, null, {'label_attr': {'class': 'form-label'}}) }}
+                            {{ form_widget(row, {'attr': {'class': 'form-control'}}) }}
+                            {{ form_errors(row) }}
                         </div>
-                    {{ form_end(form) }}
+                    {% endif %}
+                {% endfor %}
+                
+                <div class="mt-4 flex-between">
+                    <a href="{{ path('app_supplier_dashboard') }}" class="btn btn-secondary">Cancel</a>
+                    <button type="submit" class="btn btn-primary">Update Profile</button>
                 </div>
-            </div>
+            {{ form_end(form) }}
         </div>
     </div>
-</div>
 {% endblock %}

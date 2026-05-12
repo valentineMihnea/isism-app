@@ -1,16 +1,20 @@
 {% extends 'base.html.twig' %}
-{% block title %}Inventory Dashboard{% endblock %}
+{% block title %}Inventory Dashboard - ISISM{% endblock %}
 
 {% block body %}
-    <h1>Inventory Management</h1>
+    <div class="flex-between mb-4">
+        <h1>Inventory Management</h1>
+        <div style="display: flex; gap: 0.5rem;">
+            <a href="{{ path('app_purchase_order_new') }}" class="btn btn-primary">Buy Order</a>
+            <a href="{{ path('app_data_index') }}" class="btn btn-secondary">Import/Export</a>
+            <a href="{{ path('app_report_index') }}" class="btn btn-secondary">Analytics</a>
+        </div>
+    </div>
 
-    <div style="margin-bottom: 20px;">
-        <a href="{{ path('app_purchase_order_index') }}" class="btn">View Orders</a>
-        <a href="{{ path('app_purchase_order_new') }}" class="btn">Buy Order</a>
-        <a href="{{ path('app_supplier_index') }}" class="btn">Manage Suppliers</a>
-        <a href="{{ path('app_audit_trail') }}" class="btn">View Logs</a>
-        <a href="{{ path('app_data_index') }}" class="btn" style="background-color: #059669; color: white; padding: 10px 15px; text-decoration: none; border-radius: 5px;">Import/Export</a>
-        <a href="{{ path('app_report_index') }}" class="btn" style="background-color: #4f46e5; color: white; padding: 10px 15px; text-decoration: none; border-radius: 5px;">Analytics</a>
+    <div class="mb-4" style="display: flex; gap: 1rem; flex-wrap: wrap;">
+        <a href="{{ path('app_purchase_order_index') }}" class="btn btn-secondary">View Orders</a>
+        <a href="{{ path('app_supplier_index') }}" class="btn btn-secondary">Manage Suppliers</a>
+        <a href="{{ path('app_audit_trail') }}" class="btn btn-secondary">View Logs</a>
     </div>
 
     {# Low Stock Alerts Section #}
@@ -22,97 +26,134 @@
     {% endfor %}
 
     {% if alerts|length > 0 %}
-        <div style="background-color: #fee2e2; border: 1px solid #ef4444; padding: 15px; margin-bottom: 20px; border-radius: 5px;">
-            <h3 style="color: #991b1b; margin-top: 0;">⚠️ Low Stock Alerts</h3>
-            <table style="width: 100%; border-collapse: collapse;">
-                <thead>
-                    <tr style="text-align: left; border-bottom: 1px solid #fecaca;">
-                        <th>Product</th>
-                        <th>Stock</th>
-                        <th>Min Threshold</th>
-                        <th>Suggestion</th>
-                        <th>Actions</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for product in alerts %}
-                        <tr style="border-bottom: 1px solid #fecaca;">
-                            <td style="padding: 10px 0;">{{ product.name }}</td>
-                            <td>{{ product.stockCount }}</td>
-                            <td>{{ product.minStockThreshold }}</td>
-                            <td>
-                                {% if product.maxTargetStock is not null %}
-                                    Reorder {{ product.maxTargetStock - product.stockCount }} units
-                                {% else %}
-                                    N/A
-                                {% endif %}
-                            </td>
-                            <td>
-                                <form method="post" action="{{ path('app_product_dismiss_alert', {'id': product.id}) }}" style="display: inline;">
-                                    <input type="hidden" name="_token" value="{{ csrf_token('dismiss' ~ product.id) }}">
-                                    <button type="submit" style="font-size: 12px; cursor: pointer;">Dismiss</button>
-                                </form>
-                                <a href="{{ path('app_purchase_order_new') }}" style="font-size: 12px; margin-left: 10px;">Quick Order</a>
-                            </td>
+        <div class="alert alert-danger">
+            <h3 style="margin-top: 0; display: flex; align-items: center; gap: 0.5rem;">
+                <span>⚠️</span> Low Stock Alerts
+            </h3>
+            <div class="table-container mt-4">
+                <table class="table" style="background: transparent;">
+                    <thead>
+                        <tr>
+                            <th>Product</th>
+                            <th>Stock</th>
+                            <th>Threshold</th>
+                            <th>Suggestion</th>
+                            <th>Actions</th>
                         </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
+                    </thead>
+                    <tbody>
+                        {% for product in alerts %}
+                            <tr>
+                                <td>{{ product.name }}</td>
+                                <td>{{ product.stockCount }}</td>
+                                <td>{{ product.minStockThreshold }}</td>
+                                <td>
+                                    {% if product.maxTargetStock is not null %}
+                                        Reorder {{ product.maxTargetStock - product.stockCount }} units
+                                    {% else %}
+                                        N/A
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <div style="display: flex; gap: 0.5rem; align-items: center;">
+                                        <form method="post" action="{{ path('app_product_dismiss_alert', {'id': product.id}) }}">
+                                            <input type="hidden" name="_token" value="{{ csrf_token('dismiss' ~ product.id) }}">
+                                            <button type="submit" class="btn btn-secondary" style="padding: 0.25rem 0.5rem; font-size: 0.75rem;">Dismiss</button>
+                                        </form>
+                                        <a href="{{ path('app_purchase_order_new') }}" class="btn btn-primary" style="padding: 0.25rem 0.5rem; font-size: 0.75rem;">Quick Order</a>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
         </div>
     {% endif %}
 
-    {% for message in app.flashes('success') %}
-        <div style="color: green;">{{ message }}</div>
-    {% endfor %}
-
-    <div style="display: flex; gap: 50px;">
-        <div>
-            <h2>Categories <a href="{{ path('app_category_new') }}" style="font-size: 14px;">(+ Add New)</a></h2>
-            <ul>
-                {% for category in categories %}
-                    <li style="margin-bottom: 10px;">
-                        {{ category.name }}
-                        <a href="{{ path('app_category_edit', {'id': category.id}) }}" style="margin-left: 10px; font-size: 12px;">Edit</a>
-                        
-                        <form method="post" action="{{ path('app_category_delete', {'id': category.id}) }}" style="display: inline-block;" onsubmit="return confirm('Are you sure you want to delete this category? Products in this category will become unassigned.');">
-                            <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ category.id) }}">
-                            <button type="submit" style="font-size: 12px; color: red; background: none; border: none; cursor: pointer;">Delete</button>
-                        </form>
-                    </li>
-                {% else %}
-                    <li>No categories found.</li>
-                {% endfor %}
-            </ul>
+    <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 2rem;">
+        {# Categories Card #}
+        <div class="card">
+            <div class="card-header flex-between">
+                <span>Categories</span>
+                <a href="{{ path('app_category_new') }}" class="btn btn-primary" style="padding: 0.25rem 0.5rem; font-size: 0.75rem;">+ Add New</a>
+            </div>
+            <div class="card-body" style="padding: 0;">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for category in categories %}
+                            <tr>
+                                <td>{{ category.name }}</td>
+                                <td>
+                                    <div style="display: flex; gap: 0.5rem;">
+                                        <a href="{{ path('app_category_edit', {'id': category.id}) }}" class="btn btn-secondary" style="padding: 0.25rem 0.5rem; font-size: 0.75rem;">Edit</a>
+                                        <form method="post" action="{{ path('app_category_delete', {'id': category.id}) }}" onsubmit="return confirm('Are you sure you want to delete this category? Products in this category will become unassigned.');">
+                                            <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ category.id) }}">
+                                            <button type="submit" class="btn btn-danger" style="padding: 0.25rem 0.5rem; font-size: 0.75rem;">Delete</button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% else %}
+                            <tr><td colspan="2" style="text-align: center; color: var(--text-muted);">No categories found.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
         </div>
 
-        <div>
-            <h2>Products <a href="{{ path('app_product_new') }}" style="font-size: 14px;">(+ Add New)</a></h2>
-            <table border="1" cellpadding="5">
-                <tr>
-                    <th>Name</th>
-                    <th>Category</th>
-                    <th>Stock</th>
-                    <th>Min/Max</th>
-                    <th>Actions</th>
-                </tr>
-                {% for product in products %}
-                    <tr>
-                        <td>{{ product.name }}</td>
-                        <td>{{ product.category ? product.category.name : 'Unassigned' }}</td>
-                        <td>{{ product.stockCount }}</td>
-                        <td>{{ product.minStockThreshold }} / {{ product.maxTargetStock }}</td>
-                        <td>
-                            <a href="{{ path('app_product_edit', {'id': product.id}) }}">Edit</a> | 
-                            <form method="post" action="{{ path('app_product_delete', {'id': product.id}) }}" style="display: inline-block;" onsubmit="return confirm('Are you sure you want to delete this product?');">
-                                <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ product.id) }}">
-                                <button type="submit" style="color: red; background: none; border: none; cursor: pointer; padding: 0;">Delete</button>
-                            </form>
-                        </td>
-                    </tr>
-                {% else %}
-                    <tr><td colspan="5">No products found.</td></tr>
-                {% endfor %}
-            </table>
+        {# Products Card #}
+        <div class="card">
+            <div class="card-header flex-between">
+                <span>Products</span>
+                <a href="{{ path('app_product_new') }}" class="btn btn-primary" style="padding: 0.25rem 0.5rem; font-size: 0.75rem;">+ Add New</a>
+            </div>
+            <div class="card-body" style="padding: 0;">
+                <div class="table-container">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Category</th>
+                                <th>Stock</th>
+                                <th>Thresholds</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for product in products %}
+                                <tr>
+                                    <td><strong>{{ product.name }}</strong></td>
+                                    <td><span class="btn btn-secondary" style="padding: 0.125rem 0.375rem; font-size: 0.7rem; pointer-events: none; background-color: #f1f5f9; color: #475569; border-color: #e2e8f0;">{{ product.category ? product.category.name : 'Unassigned' }}</span></td>
+                                    <td>
+                                        <span style="color: {{ product.minStockThreshold and product.stockCount < product.minStockThreshold ? 'var(--danger-color)' : 'inherit' }}; font-weight: 600;">
+                                            {{ product.stockCount }}
+                                        </span>
+                                    </td>
+                                    <td><span style="font-size: 0.75rem; color: var(--text-muted);">{{ product.minStockThreshold }} / {{ product.maxTargetStock }}</span></td>
+                                    <td>
+                                        <div style="display: flex; gap: 0.5rem;">
+                                            <a href="{{ path('app_product_edit', {'id': product.id}) }}" class="btn btn-secondary" style="padding: 0.25rem 0.5rem; font-size: 0.75rem;">Edit</a>
+                                            <form method="post" action="{{ path('app_product_delete', {'id': product.id}) }}" onsubmit="return confirm('Are you sure you want to delete this product?');">
+                                                <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ product.id) }}">
+                                                <button type="submit" class="btn btn-danger" style="padding: 0.25rem 0.5rem; font-size: 0.75rem;">Delete</button>
+                                            </form>
+                                        </div>
+                                    </td>
+                                </tr>
+                            {% else %}
+                                <tr><td colspan="5" style="text-align: center; color: var(--text-muted);">No products found.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
         </div>
     </div>
 {% endblock %}
