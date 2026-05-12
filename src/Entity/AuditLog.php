@@ -18,9 +18,9 @@ class AuditLog
     #[ORM\JoinColumn(nullable: false, onDelete: 'CASCADE')]
     private ?Product $product = null;
 
-    #[ORM\ManyToOne(targetEntity: WarehouseStaff::class)]
+    #[ORM\ManyToOne(targetEntity: User::class)]
     #[ORM\JoinColumn(nullable: false)]
-    private ?WarehouseStaff $staff = null;
+    private ?User $staff = null;
 
     #[ORM\Column]
     private ?int $previousQuantity = null;
@@ -50,12 +50,12 @@ class AuditLog
         return $this;
     }
 
-    public function getStaff(): ?WarehouseStaff
+    public function getStaff(): ?User
     {
         return $this->staff;
     }
 
-    public function setStaff(?WarehouseStaff $staff): static
+    public function setStaff(?User $staff): static
     {
         $this->staff = $staff;
         return $this;

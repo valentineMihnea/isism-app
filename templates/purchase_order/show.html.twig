@@ -1,40 +1,67 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Purchase Order Details{% endblock %}
+{% block title %}Purchase Order Details - ISISM{% endblock %}
 
 {% block body %}
-    <h1>Purchase Order #{{ purchase_order.id }}</h1>
-
-    <div class="card mb-3">
-        <div class="card-body">
-            <p><strong>Date Created:</strong> {{ purchase_order.dateCreated|date('Y-m-d H:i:s') }}</p>
-            <p><strong>Supplier:</strong> {{ purchase_order.supplier.username }}</p>
-            <p><strong>Status:</strong> {{ purchase_order.status }}</p>
-            <p><strong>Total Cost:</strong> {{ purchase_order.totalCost|number_format(2) }}</p>
-        </div>
+    <div class="flex-between mb-4">
+        <h1>Purchase Order #{{ purchase_order.id }}</h1>
+        <a href="{{ path('app_purchase_order_index') }}" class="btn btn-secondary">Back to List</a>
     </div>
 
-    <h2>Products</h2>
-    <table class="table">
-        <thead>
-            <tr>
-                <th>Product</th>
-                <th>Quantity</th>
-                <th>Unit Price</th>
-                <th>Subtotal</th>
-            </tr>
-        </thead>
-        <tbody>
-        {% for productOrder in purchase_order.productOrders %}
-            <tr>
-                <td>{{ productOrder.product.name }}</td>
-                <td>{{ productOrder.quantity }}</td>
-                <td>{{ productOrder.unitPrice|number_format(2) }}</td>
-                <td>{{ (productOrder.quantity * productOrder.unitPrice)|number_format(2) }}</td>
-            </tr>
-        {% endfor %}
-        </tbody>
-    </table>
+    <div style="display: grid; grid-template-columns: 1fr 2fr; gap: 2rem;">
+        <div>
+            <div class="card mb-4">
+                <div class="card-header">
+                    Order Information
+                </div>
+                <div class="card-body">
+                    <p class="mb-4"><strong>Date Created:</strong><br><span style="color: var(--text-muted);">{{ purchase_order.dateCreated|date('Y-m-d H:i:s') }}</span></p>
+                    <p class="mb-4"><strong>Supplier:</strong><br><span style="color: var(--text-muted);">{{ purchase_order.supplier.username }}</span></p>
+                    <p class="mb-4"><strong>Status:</strong><br>
+                        {% set status_color = purchase_order.status == 'Sent' ? 'var(--primary-color)' : (purchase_order.status == 'Completed' ? 'var(--success-color)' : (purchase_order.status == 'Cancelled' ? 'var(--danger-color)' : 'var(--secondary-color)')) %}
+                        <span class="btn" style="padding: 0.125rem 0.5rem; font-size: 0.7rem; pointer-events: none; background-color: transparent; border-color: {{ status_color }}; color: {{ status_color }};">
+                            {{ purchase_order.status }}
+                        </span>
+                    </p>
+                    <p><strong>Total Cost:</strong><br><span style="font-size: 1.25rem; font-weight: 700; color: var(--primary-color);">{{ purchase_order.totalCost|number_format(2) }}</span></p>
+                </div>
+            </div>
+        </div>
 
-    <a href="{{ path('app_purchase_order_index') }}" class="btn btn-secondary">Back to list</a>
+        <div class="card">
+            <div class="card-header">
+                Products in this Order
+            </div>
+            <div class="card-body" style="padding: 0;">
+                <div class="table-container">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Product</th>
+                                <th>Quantity</th>
+                                <th>Unit Price</th>
+                                <th style="text-align: right;">Subtotal</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        {% for productOrder in purchase_order.productOrders %}
+                            <tr>
+                                <td><strong>{{ productOrder.product.name }}</strong></td>
+                                <td>{{ productOrder.quantity }}</td>
+                                <td>{{ productOrder.unitPrice|number_format(2) }}</td>
+                                <td style="text-align: right; font-weight: 600;">{{ (productOrder.quantity * productOrder.unitPrice)|number_format(2) }}</td>
+                            </tr>
+                        {% endfor %}
+                        </tbody>
+                        <tfoot>
+                            <tr>
+                                <td colspan="3" style="text-align: right; font-weight: 700;">TOTAL</td>
+                                <td style="text-align: right; font-weight: 700; font-size: 1.1rem; color: var(--primary-color);">{{ purchase_order.totalCost|number_format(2) }}</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
 {% endblock %}

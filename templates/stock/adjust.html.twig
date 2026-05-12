@@ -1,18 +1,30 @@
 {% extends 'base.html.twig' %}
-{% block title %}Adjust Stock{% endblock %}
+{% block title %}Adjust Stock - ISISM{% endblock %}
 {% block body %}
-    <h1>Adjust Stock for {{ product.name }}</h1>
-    <p>Current Stock: <strong>{{ product.stockCount }}</strong></p>
+    <div class="card" style="max-width: 500px; margin: 2rem auto;">
+        <div class="card-header">
+            Adjust Stock: {{ product.name }}
+        </div>
+        <div class="card-body">
+            <p class="mb-4">Current Stock: <strong style="font-size: 1.25rem; color: var(--primary-color);">{{ product.stockCount }}</strong></p>
 
-    {% for message in app.flashes('error') %}
-        <div style="color: red; margin-bottom: 15px;">{{ message }}</div>
-    {% endfor %}
-
-    {{ form_start(form) }}
-        {{ form_row(form.adjustmentAmount) }}
-        {{ form_row(form.reason) }}
-        <button type="submit" style="margin-top: 10px;">Confirm Adjustment</button>
-    {{ form_end(form) }}
-    <br>
-    <a href="{{ path('app_stock_index') }}">Cancel</a>
+            {{ form_start(form) }}
+                <div class="form-group">
+                    {{ form_label(form.adjustmentAmount, 'Amount (use +/-)', {'label_attr': {'class': 'form-label'}}) }}
+                    {{ form_widget(form.adjustmentAmount, {'attr': {'class': 'form-control', 'placeholder': 'e.g. +10 or -5'}}) }}
+                    {{ form_errors(form.adjustmentAmount) }}
+                </div>
+                <div class="form-group">
+                    {{ form_label(form.reason, 'Reason for Adjustment', {'label_attr': {'class': 'form-label'}}) }}
+                    {{ form_widget(form.reason, {'attr': {'class': 'form-control', 'rows': '3'}}) }}
+                    {{ form_errors(form.reason) }}
+                </div>
+                
+                <div class="mt-4 flex-between">
+                    <a href="{{ path('app_stock_index') }}" class="btn btn-secondary">Cancel</a>
+                    <button type="submit" class="btn btn-primary">Confirm Adjustment</button>
+                </div>
+            {{ form_end(form) }}
+        </div>
+    </div>
 {% endblock %}

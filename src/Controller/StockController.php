@@ -15,7 +15,7 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 // Prevent unauthorized users (like Suppliers or guests) from accessing this entire section
-#[IsGranted('ROLE_STAFF')] 
+#[IsGranted('ROLE_USER')] 
 #[Route('/stock')]
 class StockController extends AbstractController
 {
@@ -24,6 +24,10 @@ class StockController extends AbstractController
     public function index(ProductRepository $productRepo): Response
     {
         // Must restrict suppliers from seeing this
+        if (!$this->isGranted('ROLE_STAFF') && !$this->isGranted('ROLE_MANAGER')) {
+            throw $this->createAccessDeniedException('Only staff and managers can view stock adjustments.');
+        }
+
         if ($this->isGranted('ROLE_SUPPLIER')) {
             throw $this->createAccessDeniedException('Suppliers cannot view stock adjustments.');
         }

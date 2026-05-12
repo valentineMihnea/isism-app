@@ -1,78 +1,99 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Data Import and Export{% endblock %}
+{% block title %}Data & Maintenance - ISISM{% endblock %}
 
 {% block body %}
-    <h1>Data Import and Export</h1>
-    <a href="{{ path('app_inventory_dashboard') }}">Back to Inventory</a>
+    <div class="flex-between mb-4">
+        <h1>Data Import & Export</h1>
+        <a href="{{ path('app_inventory_dashboard') }}" class="btn btn-secondary">Back to Inventory</a>
+    </div>
 
-    <div style="display: flex; gap: 50px; margin-top: 30px;">
-        {# ... (Export Data section) #}
-        <div style="flex: 1; padding: 20px; border: 1px solid #ccc;">
-            <h2>Export Data</h2>
-            <p>Select the data type and format to download.</p>
-            
-            <div style="margin-bottom: 20px;">
-                <h3>Products</h3>
-                <a href="{{ path('app_data_export', {'type': 'products', 'format': 'csv'}) }}" class="btn">Export CSV</a>
-                <a href="{{ path('app_data_export', {'type': 'products', 'format': 'xml'}) }}" class="btn">Export XML</a>
-                <a href="{{ path('app_data_export', {'type': 'products', 'format': 'xls'}) }}" class="btn">Export XLS</a>
-            </div>
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;">
+        {# Export Card #}
+        <div class="card">
+            <div class="card-header">Export Data</div>
+            <div class="card-body">
+                <p class="mb-4" style="color: var(--text-muted); font-size: 0.875rem;">Download your system data in various formats.</p>
+                
+                <div class="mb-4">
+                    <h3 style="font-size: 1rem; margin-bottom: 0.5rem;">Products</h3>
+                    <div style="display: flex; gap: 0.5rem;">
+                        <a href="{{ path('app_data_export', {'type': 'products', 'format': 'csv'}) }}" class="btn btn-secondary" style="font-size: 0.75rem;">CSV</a>
+                        <a href="{{ path('app_data_export', {'type': 'products', 'format': 'xml'}) }}" class="btn btn-secondary" style="font-size: 0.75rem;">XML</a>
+                        <a href="{{ path('app_data_export', {'type': 'products', 'format': 'xls'}) }}" class="btn btn-secondary" style="font-size: 0.75rem;">Excel (XLS)</a>
+                    </div>
+                </div>
 
-            <div style="margin-bottom: 20px;">
-                <h3>Suppliers</h3>
-                <a href="{{ path('app_data_export', {'type': 'suppliers', 'format': 'csv'}) }}" class="btn">Export CSV</a>
-                <a href="{{ path('app_data_export', {'type': 'suppliers', 'format': 'xml'}) }}" class="btn">Export XML</a>
-                <a href="{{ path('app_data_export', {'type': 'suppliers', 'format': 'xls'}) }}" class="btn">Export XLS</a>
+                <div class="mb-4">
+                    <h3 style="font-size: 1rem; margin-bottom: 0.5rem;">Suppliers</h3>
+                    <div style="display: flex; gap: 0.5rem;">
+                        <a href="{{ path('app_data_export', {'type': 'suppliers', 'format': 'csv'}) }}" class="btn btn-secondary" style="font-size: 0.75rem;">CSV</a>
+                        <a href="{{ path('app_data_export', {'type': 'suppliers', 'format': 'xml'}) }}" class="btn btn-secondary" style="font-size: 0.75rem;">XML</a>
+                        <a href="{{ path('app_data_export', {'type': 'suppliers', 'format': 'xls'}) }}" class="btn btn-secondary" style="font-size: 0.75rem;">Excel (XLS)</a>
+                    </div>
+                </div>
+                
+                <p style="font-size: 0.75rem; color: var(--text-muted); font-style: italic;">* Excel export is recommended for direct viewing.</p>
             </div>
-            
-            <p><small>* Note: XLS export provides a compatible Excel format with proper cell alignment.</small></p>
         </div>
 
-        {# ... (Import Data section) #}
-        <div style="flex: 1; padding: 20px; border: 1px solid #ccc;">
-            <h2>Import Data</h2>
-            <p>Upload a CSV file to import products. The CSV should have the following columns: <i>name, stockCount, minThreshold, maxTarget, categoryName</i></p>
-            
-            {{ form_start(form) }}
-                {{ form_row(form.importFile) }}
-                <button type="submit" class="btn">Start Import</button>
-            {{ form_end(form) }}
+        {# Import Card #}
+        <div class="card">
+            <div class="card-header">Import Data</div>
+            <div class="card-body">
+                <p class="mb-4" style="color: var(--text-muted); font-size: 0.875rem;">Upload a CSV to batch import products.</p>
+                
+                {{ form_start(form) }}
+                    <div class="form-group">
+                        {{ form_label(form.importFile, 'Select CSV File', {'label_attr': {'class': 'form-label'}}) }}
+                        {{ form_widget(form.importFile, {'attr': {'class': 'form-control'}}) }}
+                        {{ form_errors(form.importFile) }}
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width: 100%;">Start Batch Import</button>
+                {{ form_end(form) }}
+
+                <div class="mt-4" style="background-color: #f1f5f9; padding: 1rem; border-radius: var(--radius-sm); font-size: 0.75rem;">
+                    <strong>Required CSV Columns:</strong><br>
+                    <code style="color: var(--primary-color);">name, stockCount, minThreshold, maxTarget, categoryName</code>
+                </div>
+            </div>
         </div>
     </div>
 
-    <div style="margin-top: 30px; padding: 20px; border: 1px solid #ccc;">
-        <h2>Database Integrity Maintenance</h2>
-        <p>Manage database backups and snapshots.</p>
+    <div class="card mt-4">
+        <div class="card-header">Database Integrity & Backups</div>
+        <div class="card-body">
+            <div class="flex-between mb-4">
+                <p style="color: var(--text-muted); font-size: 0.875rem;">Manage database snapshots and recovery points.</p>
+                <form method="post" action="{{ path('app_data_backup_create') }}">
+                    <button type="submit" class="btn btn-primary">Create Manual Backup Now</button>
+                </form>
+            </div>
 
-        <form method="post" action="{{ path('app_data_backup_create') }}" style="margin-bottom: 20px;">
-            <button type="submit" class="btn" style="background-color: #7c3aed; color: white; padding: 10px 15px; border: none; border-radius: 5px; cursor: pointer;">
-                Trigger Manual Backup
-            </button>
-        </form>
-
-        <h3>Existing Backups</h3>
-        <table border="1" cellpadding="10" style="width: 100%; border-collapse: collapse;">
-            <thead>
-                <tr>
-                    <th>Filename</th>
-                    <th>Actions</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for backup in backups %}
-                    <tr>
-                        <td>{{ backup }}</td>
-                        <td>
-                            <a href="{{ path('app_data_backup_download', {'filename': backup}) }}">Download</a>
-                        </td>
-                    </tr>
-                {% else %}
-                    <tr>
-                        <td colspan="2">No backups found.</td>
-                    </tr>
-                {% endfor %}
-            </tbody>
-        </table>
+            <div class="table-container">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Backup Filename</th>
+                            <th style="text-align: right;">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for backup in backups %}
+                            <tr>
+                                <td><code>{{ backup }}</code></td>
+                                <td style="text-align: right;">
+                                    <a href="{{ path('app_data_backup_download', {'filename': backup}) }}" class="btn btn-secondary" style="padding: 0.25rem 0.5rem; font-size: 0.75rem;">Download File</a>
+                                </td>
+                            </tr>
+                        {% else %}
+                            <tr>
+                                <td colspan="2" style="text-align: center; color: var(--text-muted);">No existing backups found.</td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
     </div>
 {% endblock %}

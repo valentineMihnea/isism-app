@@ -1,24 +1,60 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
     <head>
         <meta charset="UTF-8">
-        <title>{% block title %}Welcome!{% endblock %}</title>
-        <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.2em%22 font-size=%2296%22>⚫️</text><text y=%221.3em%22 x=%220.2em%22 font-size=%2276%22 fill=%22%23fff%22>sf</text></svg>">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>{% block title %}ISISM{% endblock %}</title>
+        <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.2em%22 font-size=%2296%22>📦</text></svg>">
+        
         {% block stylesheets %}
         {% endblock %}
 
         {% block javascripts %}
             {% block importmap %}{{ importmap('app') }}{% endblock %}
         {% endblock %}
-
-        {% set frankenphpHotReload = app.request.server.get('FRANKENPHP_HOT_RELOAD') %}
-        {% if frankenphpHotReload %}
-        <meta name="frankenphp-hot-reload:url" content="{{ frankenphpHotReload }}">
-        <script src="https://cdn.jsdelivr.net/npm/idiomorph"></script>
-        <script src="https://cdn.jsdelivr.net/npm/frankenphp-hot-reload/+esm" type="module"></script>
-        {% endif %}
     </head>
     <body>
-        {% block body %}{% endblock %}
+        <nav class="navbar">
+            <div class="container">
+                <a href="{{ path('app_home') }}" class="nav-brand">ISISM</a>
+                <ul class="nav-links">
+                    {% if is_granted('IS_AUTHENTICATED_FULLY') %}
+                        {% if is_granted('ROLE_MANAGER') %}
+                            <li><a href="{{ path('app_inventory_dashboard') }}" class="nav-link">Inventory</a></li>
+                            <li><a href="{{ path('app_stock_index') }}" class="nav-link">Stock Control</a></li>
+                            <li><a href="{{ path('app_supplier_index') }}" class="nav-link">Suppliers</a></li>
+                            <li><a href="{{ path('app_admin_user_create') }}" class="nav-link">Users</a></li>
+                        {% elseif is_granted('ROLE_STAFF') %}
+                            <li><a href="{{ path('app_stock_index') }}" class="nav-link">Stock Control</a></li>
+                        {% elseif is_granted('ROLE_SUPPLIER') %}
+                            <li><a href="{{ path('app_supplier_dashboard') }}" class="nav-link">Dashboard</a></li>
+                        {% endif %}
+                        <li><a href="{{ path('app_logout') }}" class="nav-link">Logout ({{ app.user.userIdentifier }})</a></li>
+                    {% else %}
+                        <li><a href="{{ path('app_login') }}" class="nav-link">Login</a></li>
+                    {% endif %}
+                </ul>
+            </div>
+        </nav>
+
+        <main class="main-content">
+            <div class="container">
+                {% for label, messages in app.flashes %}
+                    {% for message in messages %}
+                        <div class="alert alert-{{ label }}">
+                            {{ message }}
+                        </div>
+                    {% endfor %}
+                {% endfor %}
+
+                {% block body %}{% endblock %}
+            </div>
+        </main>
+
+        <footer>
+            <div class="container">
+                <p>&copy; {{ "now"|date("Y") }} ISISM - Inventory and Supplier Management System</p>
+            </div>
+        </footer>
     </body>
 </html>

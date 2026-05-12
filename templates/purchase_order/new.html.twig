@@ -1,44 +1,78 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}New Purchase Order{% endblock %}
+{% block title %}New Purchase Order - ISISM{% endblock %}
 
 {% block body %}
-    <h1>Create New Purchase Order</h1>
+    <div class="card" style="max-width: 800px; margin: 2rem auto;">
+        <div class="card-header">
+            Create New Purchase Order
+        </div>
+        <div class="card-body">
+            {{ form_start(form) }}
+                <div class="form-group mb-4">
+                    {{ form_label(form.supplier, 'Select Supplier', {'label_attr': {'class': 'form-label'}}) }}
+                    {{ form_widget(form.supplier, {'attr': {'class': 'form-control'}}) }}
+                    {{ form_errors(form.supplier) }}
+                </div>
 
-    {{ form_start(form) }}
-        {{ form_row(form.supplier) }}
+                <h3 class="mb-4">Order Items</h3>
+                <div class="product-orders-container mb-4" 
+                     data-index="{{ form.productOrders|length > 0 ? form.productOrders|last.vars.name + 1 : 0 }}"
+                     data-prototype="{{ _self.render_product_row(form.productOrders.vars.prototype)|e('html_attr') }}"
+                >
+                    <div class="product-orders-list">
+                        {% for productOrder in form.productOrders %}
+                            {{ _self.render_product_row(productOrder) }}
+                        {% endfor %}
+                    </div>
+                </div>
 
-        <h3>Products</h3>
-        <ul class="product-orders"
-            data-index="{{ form.productOrders|length > 0 ? form.productOrders|last.vars.name + 1 : 0 }}"
-            data-prototype="{{ form_widget(form.productOrders.vars.prototype)|e('html_attr') }}"
-        >
-            {% for productOrder in form.productOrders %}
-                <li>{{ form_row(productOrder) }}</li>
-            {% endfor %}
-        </ul>
+                <div class="mb-4">
+                    <button type="button" class="add_item_link btn btn-secondary" style="width: 100%; border-style: dashed;">+ Add Another Product</button>
+                </div>
 
-        <button type="button" class="add_item_link btn btn-secondary" data-collection-holder-class="product-orders">Add a product</button>
+                <div class="mt-4 flex-between">
+                    <a href="{{ path('app_purchase_order_index') }}" class="btn btn-secondary">Cancel</a>
+                    <button class="btn btn-primary">Approve & Send Order</button>
+                </div>
+            {{ form_end(form) }}
+        </div>
+    </div>
 
-        <button class="btn btn-primary mt-3">Approve & Send</button>
-    {{ form_end(form) }}
-
-    <a href="{{ path('app_purchase_order_index') }}">Back to list</a>
+    {% macro render_product_row(form) %}
+        <div class="card mb-3" style="background-color: #f8fafc; border-style: dashed;">
+            <div class="card-body">
+                <div style="display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 1rem;">
+                    <div class="form-group">
+                        {{ form_label(form.product, 'Product', {'label_attr': {'class': 'form-label'}}) }}
+                        {{ form_widget(form.product, {'attr': {'class': 'form-control'}}) }}
+                    </div>
+                    <div class="form-group">
+                        {{ form_label(form.quantity, 'Qty', {'label_attr': {'class': 'form-label'}}) }}
+                        {{ form_widget(form.quantity, {'attr': {'class': 'form-control'}}) }}
+                    </div>
+                    <div class="form-group">
+                        {{ form_label(form.unitPrice, 'Price', {'label_attr': {'class': 'form-label'}}) }}
+                        {{ form_widget(form.unitPrice, {'attr': {'class': 'form-control'}}) }}
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% endmacro %}
 
     <script>
         document.querySelectorAll('.add_item_link').forEach(btn => {
             btn.addEventListener("click", (e) => {
-                const collectionHolder = document.querySelector('.' + e.currentTarget.dataset.collectionHolderClass);
-                const item = document.createElement('li');
-                item.innerHTML = collectionHolder
-                    .dataset
-                    .prototype
-                    .replace(
-                        /__name__/g,
-                        collectionHolder.dataset.index
-                    );
-                collectionHolder.appendChild(item);
-                collectionHolder.dataset.index++;
+                const container = document.querySelector('.product-orders-container');
+                const list = container.querySelector('.product-orders-list');
+                const index = container.dataset.index;
+                const prototype = container.dataset.prototype;
+                
+                const newRow = document.createElement('div');
+                newRow.innerHTML = prototype.replace(/__name__/g, index);
+                
+                list.appendChild(newRow);
+                container.dataset.index = parseInt(index) + 1;
             });
         });
     </script>

@@ -1,11 +1,14 @@
 {% extends 'base.html.twig' %}
-{% block title %}Stock Management{% endblock %}
+{% block title %}Stock Management - ISISM{% endblock %}
+
 {% block body %}
-    <h1>Adjust Stock Levels</h1>
-    
-    {% for message in app.flashes('success') %}
-        <div style="color: green;">{{ message }}</div>
-    {% endfor %}
+    <div class="flex-between mb-4">
+        <h1>Stock Control</h1>
+        <div style="display: flex; gap: 0.5rem;">
+            <a href="{{ path('app_delivery_index') }}" class="btn btn-secondary">Track Deliveries</a>
+            <a href="{{ path('app_audit_trail') }}" class="btn btn-secondary">Audit Trail</a>
+        </div>
+    </div>
 
     {# Low Stock Alerts Section for Warehouse Staff #}
     {% set alerts = [] %}
@@ -16,38 +19,53 @@
     {% endfor %}
 
     {% if alerts|length > 0 %}
-        <div style="background-color: #fffbeb; border: 1px solid #f59e0b; padding: 15px; margin-bottom: 20px; border-radius: 5px;">
-            <h3 style="color: #92400e; margin-top: 0;">⚠️ Low Stock Alerts</h3>
-            <ul>
+        <div class="alert" style="background-color: #fffbeb; color: #92400e; border: 1px solid #f59e0b;">
+            <h3 style="margin-top: 0; display: flex; align-items: center; gap: 0.5rem;">
+                <span>⚠️</span> Low Stock Alerts
+            </h3>
+            <ul class="mt-4" style="list-style-position: inside;">
                 {% for product in alerts %}
                     <li>
-                        <strong>{{ product.name }}</strong>: Current stock is {{ product.stockCount }}, which is below the threshold of {{ product.minStockThreshold }}.
+                        <strong>{{ product.name }}</strong>: Current stock is {{ product.stockCount }}, below threshold ({{ product.minStockThreshold }}).
                     </li>
                 {% endfor %}
             </ul>
         </div>
     {% endif %}
 
-    <table border="1" cellpadding="5">
-        <tr>
-            <th>Product Name</th>
-            <th>Current Stock</th>
-            <th>Action</th>
-        </tr>
-        {% for product in products %}
-            <tr>
-                <td>{{ product.name }}</td>
-                <td>{{ product.stockCount }}</td>
-                <td>
-                    <a href="{{ path('app_stock_adjust', {'id': product.id}) }}">Adjust Stock</a>
-                </td>
-            </tr>
-        {% else %}
-            <tr><td colspan="3">No products found.</td></tr>
-        {% endfor %}
-    </table>
-    <br>
-    <a href="{{ path('app_delivery_index') }}" class="btn">Track Deliveries & Receiving</a>
-    <br>
-    <a href="{{ path('app_audit_trail') }}">View Full Audit Trail</a>
+    <div class="card">
+        <div class="card-header">
+            Product Stock Levels
+        </div>
+        <div class="card-body" style="padding: 0;">
+            <div class="table-container">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Product Name</th>
+                            <th>Current Stock</th>
+                            <th style="text-align: right;">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for product in products %}
+                            <tr>
+                                <td><strong>{{ product.name }}</strong></td>
+                                <td>
+                                    <span style="color: {{ product.minStockThreshold and product.stockCount < product.minStockThreshold ? 'var(--danger-color)' : 'inherit' }}; font-weight: 600;">
+                                        {{ product.stockCount }}
+                                    </span>
+                                </td>
+                                <td style="text-align: right;">
+                                    <a href="{{ path('app_stock_adjust', {'id': product.id}) }}" class="btn btn-primary" style="padding: 0.25rem 0.5rem; font-size: 0.75rem;">Adjust Stock</a>
+                                </td>
+                            </tr>
+                        {% else %}
+                            <tr><td colspan="3" style="text-align: center; color: var(--text-muted);">No products found.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
 {% endblock %}

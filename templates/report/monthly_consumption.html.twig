@@ -1,45 +1,64 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}Monthly Consumption Report{% endblock %}
+{% block title %}Monthly Consumption Report - ISISM{% endblock %}
 
 {% block body %}
-    <h1>Monthly Consumption Report</h1>
-    <a href="{{ path('app_report_index') }}">Back to Reports</a>
+    <div class="flex-between mb-4">
+        <h1>Monthly Consumption Report</h1>
+        <a href="{{ path('app_report_index') }}" class="btn btn-secondary">Back to Reports</a>
+    </div>
 
-    <div style="margin: 20px 0; padding: 15px; border: 1px solid #ccc;">
-        {{ form_start(form) }}
-            {{ form_rest(form) }}
-        {{ form_end(form) }}
+    <div class="card mb-4">
+        <div class="card-header">Filter Report</div>
+        <div class="card-body">
+            {{ form_start(form, {'attr': {'style': 'display: flex; gap: 1.5rem; align-items: flex-end; flex-wrap: wrap;'}}) }}
+                <div class="form-group" style="margin-bottom: 0;">
+                    {{ form_label(form.startDate, null, {'label_attr': {'class': 'form-label'}}) }}
+                    {{ form_widget(form.startDate, {'attr': {'class': 'form-control'}}) }}
+                </div>
+                <div class="form-group" style="margin-bottom: 0;">
+                    {{ form_label(form.endDate, null, {'label_attr': {'class': 'form-label'}}) }}
+                    {{ form_widget(form.endDate, {'attr': {'class': 'form-control'}}) }}
+                </div>
+                <div class="form-group" style="margin-bottom: 0;">
+                    {{ form_label(form.product, null, {'label_attr': {'class': 'form-label'}}) }}
+                    {{ form_widget(form.product, {'attr': {'class': 'form-control'}}) }}
+                </div>
+                <button type="submit" class="btn btn-primary">Generate Report</button>
+            {{ form_end(form, {'render_rest': false}) }}
+        </div>
     </div>
 
     {% if form.vars.submitted %}
         {% if results|length > 0 %}
-            <div style="margin-bottom: 30px;">
-                <canvas id="consumptionChart" width="400" height="150"></canvas>
+            <div class="card">
+                <div class="card-header">Detailed Consumption Data</div>
+                <div class="card-body" style="padding: 0;">
+                    <div class="table-container">
+                        <table class="table" id="reportTable">
+                            <thead>
+                                <tr>
+                                    <th style="cursor: pointer;">Month ↕</th>
+                                    <th style="cursor: pointer;">Product ↕</th>
+                                    <th style="cursor: pointer;">Total Quantity ↕</th>
+                                    <th style="cursor: pointer; text-align: right;">Total Spent ↕</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for row in results %}
+                                    <tr>
+                                        <td><strong>{{ row.month }}</strong></td>
+                                        <td>{{ row.productName }}</td>
+                                        <td>{{ row.totalQuantity }}</td>
+                                        <td style="text-align: right; font-weight: 600; color: var(--primary-color);">{{ row.totalSpent|number_format(2) }}</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
             </div>
 
-            <table border="1" cellpadding="10" style="width: 100%; border-collapse: collapse;">
-                <thead>
-                    <tr>
-                        <th>Month</th>
-                        <th>Product</th>
-                        <th>Total Quantity</th>
-                        <th>Total Spent</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for row in results %}
-                        <tr>
-                            <td>{{ row.month }}</td>
-                            <td>{{ row.productName }}</td>
-                            <td>{{ row.totalQuantity }}</td>
-                            <td>{{ row.totalSpent|number_format(2) }}</td>
-                        </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-
-            <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
             <script>
                 // Table sorting logic
                 document.querySelectorAll('th').forEach(th => th.addEventListener('click', (() => {
@@ -51,30 +70,11 @@
                 })));
                 const getCellValue = (tr, idx) => tr.children[idx].innerText || tr.children[idx].textContent;
                 const comparer = (idx, asc) => (a, b) => ((v1, v2) => 
-                    v1 !== '' && v2 !== '' && !isNaN(v1) && !isNaN(v2) ? v1 - v2 : v1.toString().localeCompare(v2)
+                    v1 !== '' && v2 !== '' && !isNaN(v1.replace(/[^\d.-]/g, '')) && !isNaN(v2.replace(/[^\d.-]/g, '')) ? v1.replace(/[^\d.-]/g, '') - v2.replace(/[^\d.-]/g, '') : v1.toString().localeCompare(v2)
                 )(getCellValue(asc ? a : b, idx), getCellValue(asc ? b : a, idx));
-
-                const ctx = document.getElementById('consumptionChart').getContext('2d');
-                const labels = {{ results|reverse|map(r => r.month ~ ' ' ~ r.productName)|json_encode|raw }};
-                const data = {{ results|reverse|map(r => r.totalSpent)|json_encode|raw }};
-                
-                new Chart(ctx, {
-                    type: 'line',
-                    data: {
-                        labels: labels,
-                        datasets: [{
-                            label: 'Monthly Spending ($)',
-                            data: data,
-                            borderColor: 'rgb(255, 99, 132)',
-                            backgroundColor: 'rgba(255, 99, 132, 0.2)',
-                            fill: true,
-                            tension: 0.1
-                        }]
-                    }
-                });
             </script>
         {% else %}
-            <p>No data found for this period.</p>
+            <div class="alert alert-danger">No data found for the selected period.</div>
         {% endif %}
     {% endif %}
 {% endblock %}

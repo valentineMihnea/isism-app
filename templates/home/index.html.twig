@@ -1,0 +1,62 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}ISISM Dashboard{% endblock %}
+
+{% block body %}
+    <div class="flex-between mb-4">
+        <h1>Hello, {{ app.user ? app.user.username : 'Guest' }}!</h1>
+    </div>
+
+    {% if not app.user %}
+        <div class="card">
+            <div class="card-body">
+                <p>Welcome to ISISM. Please log in to access your dashboard.</p>
+                <div class="mt-4">
+                    <a href="{{ path('app_login') }}" class="btn btn-primary">Login</a>
+                </div>
+            </div>
+        </div>
+    {% else %}
+
+        {# --- MANAGER PANEL --- #}
+        {% if is_granted('ROLE_MANAGER') %}
+            <section class="mb-4">
+                <h2>Manager Panel</h2>
+                <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1rem;">
+                    <a href="{{ path('app_inventory_dashboard') }}" class="card" style="text-decoration: none; color: inherit; padding: 1.5rem; text-align: center; font-weight: 600;">Manage Inventory</a>
+                    <a href="{{ path('app_stock_index') }}" class="card" style="text-decoration: none; color: inherit; padding: 1.5rem; text-align: center; font-weight: 600;">Stock Control</a>
+                    <a href="{{ path('app_supplier_index') }}" class="card" style="text-decoration: none; color: inherit; padding: 1.5rem; text-align: center; font-weight: 600;">Manage Suppliers</a>
+                    <a href="{{ path('app_audit_trail') }}" class="card" style="text-decoration: none; color: inherit; padding: 1.5rem; text-align: center; font-weight: 600;">View Logs</a>
+                    <a href="{{ path('app_admin_user_create') }}" class="card" style="text-decoration: none; color: inherit; padding: 1.5rem; text-align: center; font-weight: 600;">Manage Users</a>
+                    
+                    <a href="{{ path('app_purchase_order_new') }}" class="card" style="text-decoration: none; color: inherit; padding: 1.5rem; text-align: center; font-weight: 600;">Buy Order</a>
+                    <a href="{{ path('app_report_index') }}" class="card" style="text-decoration: none; color: inherit; padding: 1.5rem; text-align: center; font-weight: 600;">Analytics</a>
+                    <a href="{{ path('app_data_index') }}" class="card" style="text-decoration: none; color: inherit; padding: 1.5rem; text-align: center; font-weight: 600;">Import/Export</a>
+                </div>
+            </section>
+        {% endif %}
+
+        {# --- WAREHOUSE STAFF PANEL --- #}
+        {% if is_granted('ROLE_STAFF') %}
+            <section class="mb-4">
+                <h2>Warehouse Staff Panel</h2>
+                <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1rem;">
+                    <a href="{{ path('app_stock_index') }}" class="card" style="text-decoration: none; color: inherit; padding: 1.5rem; text-align: center; font-weight: 600;">Adjust Stock Levels</a>
+                    <a href="{{ path('app_delivery_index') }}" class="card" style="text-decoration: none; color: inherit; padding: 1.5rem; text-align: center; font-weight: 600;">Receive Deliveries</a>
+                </div>
+            </section>
+        {% endif %}
+
+        {# --- SUPPLIER PANEL --- #}
+        {% if is_granted('ROLE_SUPPLIER') %}
+            <section class="mb-4">
+                <h2>Supplier Panel</h2>
+                <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1rem;">
+                    <a href="{{ path('app_supplier_dashboard') }}" class="card" style="text-decoration: none; color: inherit; padding: 1.5rem; text-align: center; font-weight: 600;">Update Profile</a>
+                    <a href="{{ path('app_supplier_dashboard') }}" class="card" style="text-decoration: none; color: inherit; padding: 1.5rem; text-align: center; font-weight: 600;">View Assigned Orders</a>
+                </div>
+            </section>
+        {% endif %}
+
+    {% endif %}
+{% endblock %}

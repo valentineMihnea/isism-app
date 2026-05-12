@@ -13,13 +13,16 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 
-#[IsGranted('ROLE_STAFF')]
+#[IsGranted('ROLE_USER')]
 #[Route('/deliveries')]
 class DeliveryController extends AbstractController
 {
     #[Route('/', name: 'app_delivery_index', methods: ['GET'])]
     public function index(PurchaseOrderRepository $purchaseOrderRepository): Response
     {
+        if (!$this->isGranted('ROLE_STAFF') && !$this->isGranted('ROLE_MANAGER')) {
+            throw $this->createAccessDeniedException();
+        }
         return $this->render('delivery/index.html.twig', [
             // List orders that are Accepted (ready to be received) or already Completed
             'pending_orders' => $purchaseOrderRepository->findBy(['status' => PurchaseOrder::STATUS_ACCEPTED]),
