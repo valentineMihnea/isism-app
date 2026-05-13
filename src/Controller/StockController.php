@@ -7,6 +7,7 @@ use App\Entity\Product;
 use App\Form\StockAdjustmentType;
 use App\Repository\AuditLogRepository;
 use App\Repository\ProductRepository;
+use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -39,8 +40,13 @@ class StockController extends AbstractController
 
     // --- ADJUST STOCK ---
     #[Route('/{id}/adjust', name: 'app_stock_adjust')]
-    public function adjust(Request $request, Product $product, EntityManagerInterface $em): Response
+    public function adjust(Request $request, int $id, ProductRepository $productRepo, EntityManagerInterface $em): Response
     {
+        $product = $productRepo->find($id);
+        if (!$product) {
+            throw $this->createNotFoundException();
+        }
+
         if ($this->isGranted('ROLE_SUPPLIER')) {
             throw $this->createAccessDeniedException();
         }
@@ -49,35 +55,44 @@ class StockController extends AbstractController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            $adjustment = $form->get('adjustmentAmount')->getData(); // 
-            $reason = $form->get('reason')->getData(); // 
+            $adjustment = $form->get('adjustmentAmount')->getData();
+            $reason = $form->get('reason')->getData();
 
-            $oldQuantity = $product->getStockCount();
-            $newQuantity = $oldQuantity + $adjustment;
+            try {
+                $em->wrapInTransaction(function(EntityManagerInterface $em) use ($id, $adjustment, $reason) {
+                    // Re-fetch product with pessimistic lock to prevent concurrent modification
+                    $product = $em->find(Product::class, $id, LockMode::PESSIMISTIC_WRITE);
+                    
+                    $oldQuantity = $product->getStockCount();
+                    $newQuantity = $oldQuantity + $adjustment;
 
-            // Reject any outgoing movement that results in negative stock 
-            if ($newQuantity < 0) {
-                $this->addFlash('error', 'Error: This adjustment would result in a negative stock balance.');
-                return $this->redirectToRoute('app_stock_adjust', ['id' => $product->getId()]);
+                    if ($newQuantity < 0) {
+                        throw new \Exception('Error: This adjustment would result in a negative stock balance.');
+                    }
+
+                    $product->setStockCount($newQuantity);
+                    
+                    if ($product->getMinStockThreshold() !== null && $newQuantity >= $product->getMinStockThreshold()) {
+                        $product->setLowStockAlertDismissed(false);
+                    }
+
+                    $log = new AuditLog();
+                    $log->setProduct($product);
+                    $log->setStaff($this->getUser());
+                    $log->setPreviousQuantity($oldQuantity);
+                    $log->setNewQuantity($newQuantity);
+                    $log->setReason($reason);
+                    $log->setDate(new \DateTime());
+
+                    $em->persist($log);
+                });
+
+                $this->addFlash('success', 'Stock updated and logged to audit trail successfully!');
+                return $this->redirectToRoute('app_stock_index');
+            } catch (\Exception $e) {
+                $this->addFlash('error', $e->getMessage());
+                return $this->redirectToRoute('app_stock_adjust', ['id' => $id]);
             }
-
-            // Update the product
-            $product->setStockCount($newQuantity);
-
-            // Automatically log the change into the audit trail [cite: 235]
-            $log = new AuditLog();
-            $log->setProduct($product);
-            $log->setStaff($this->getUser());
-            $log->setPreviousQuantity($oldQuantity);
-            $log->setNewQuantity($newQuantity);
-            $log->setReason($reason);
-            $log->setDate(new \DateTime()); // Records date and time 
-
-            $em->persist($log);
-            $em->flush();
-
-            $this->addFlash('success', 'Stock updated and logged to audit trail successfully!');
-            return $this->redirectToRoute('app_stock_index');
         }
 
         return $this->render('stock/adjust.html.twig', [

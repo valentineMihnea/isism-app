@@ -3,9 +3,11 @@
 namespace App\Controller;
 
 use App\Entity\AuditLog;
+use App\Entity\Product;
 use App\Entity\PurchaseOrder;
-use App\Entity\WarehouseStaff;
+use App\Entity\User;
 use App\Repository\PurchaseOrderRepository;
+use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -31,43 +33,64 @@ class DeliveryController extends AbstractController
     }
 
     #[Route('/{id}/complete', name: 'app_delivery_complete', methods: ['POST'])]
-    public function complete(Request $request, PurchaseOrder $purchaseOrder, EntityManagerInterface $entityManager): Response
+    public function complete(Request $request, int $id, EntityManagerInterface $entityManager): Response
     {
-        if ($this->isCsrfTokenValid('complete'.$purchaseOrder->getId(), $request->getPayload()->getString('_token'))) {
-            if ($purchaseOrder->getStatus() !== PurchaseOrder::STATUS_ACCEPTED) {
-                $this->addFlash('error', 'Only accepted purchase orders can be marked as completed.');
-                return $this->redirectToRoute('app_delivery_index');
-            }
+        /** @var User $staff */
+        $staff = $this->getUser();
 
-            /** @var WarehouseStaff $staff */
-            $staff = $this->getUser();
+        try {
+            $entityManager->wrapInTransaction(function(EntityManagerInterface $em) use ($id, $staff, $request) {
+                // Re-fetch PO with lock
+                $purchaseOrder = $em->find(PurchaseOrder::class, $id, LockMode::PESSIMISTIC_WRITE);
+                
+                if (!$purchaseOrder) {
+                    throw new \Exception('Purchase order not found.');
+                }
 
-            // 1. Update PO status and completion info
-            $purchaseOrder->setStatus(PurchaseOrder::STATUS_COMPLETED);
-            $purchaseOrder->setDateCompleted(new \DateTime());
-            $purchaseOrder->setReceivedBy($staff);
+                if (!$this->isCsrfTokenValid('complete'.$purchaseOrder->getId(), $request->getPayload()->getString('_token'))) {
+                    throw new \Exception('Invalid CSRF token.');
+                }
 
-            // 2. Update stock levels and log audit trail entries
-            foreach ($purchaseOrder->getProductOrders() as $productOrder) {
-                $product = $productOrder->getProduct();
-                $previousQuantity = $product->getStockCount();
-                $newQuantity = $previousQuantity + $productOrder->getQuantity();
+                if ($purchaseOrder->getStatus() !== PurchaseOrder::STATUS_ACCEPTED) {
+                    throw new \Exception('Only accepted purchase orders can be marked as completed.');
+                }
 
-                $product->setStockCount($newQuantity);
+                // 1. Update PO status and completion info
+                $purchaseOrder->setStatus(PurchaseOrder::STATUS_COMPLETED);
+                $purchaseOrder->setDateCompleted(new \DateTime());
+                $purchaseOrder->setReceivedBy($staff);
 
-                $auditLog = new AuditLog();
-                $auditLog->setProduct($product);
-                $auditLog->setStaff($staff);
-                $auditLog->setPreviousQuantity($previousQuantity);
-                $auditLog->setNewQuantity($newQuantity);
-                $auditLog->setReason('Purchase Order #' . $purchaseOrder->getId() . ' completed');
-                $auditLog->setDate(new \DateTime());
+                // 2. Update stock levels and log audit trail entries
+                foreach ($purchaseOrder->getProductOrders() as $productOrder) {
+                    $product = $productOrder->getProduct();
+                    
+                    // Lock the product to prevent concurrent stock adjustments
+                    $em->lock($product, LockMode::PESSIMISTIC_WRITE);
+                    
+                    $previousQuantity = $product->getStockCount();
+                    $newQuantity = $previousQuantity + $productOrder->getQuantity();
 
-                $entityManager->persist($auditLog);
-            }
+                    $product->setStockCount($newQuantity);
+                    
+                    if ($product->getMinStockThreshold() !== null && $newQuantity >= $product->getMinStockThreshold()) {
+                        $product->setLowStockAlertDismissed(false);
+                    }
 
-            $entityManager->flush();
+                    $auditLog = new AuditLog();
+                    $auditLog->setProduct($product);
+                    $auditLog->setStaff($staff);
+                    $auditLog->setPreviousQuantity($previousQuantity);
+                    $auditLog->setNewQuantity($newQuantity);
+                    $auditLog->setReason('Purchase Order #' . $purchaseOrder->getId() . ' completed');
+                    $auditLog->setDate(new \DateTime());
+
+                    $em->persist($auditLog);
+                }
+            });
+
             $this->addFlash('success', 'Purchase order marked as completed. Stock levels updated.');
+        } catch (\Exception $e) {
+            $this->addFlash('error', $e->getMessage());
         }
 
         return $this->redirectToRoute('app_delivery_index');

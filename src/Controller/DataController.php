@@ -3,6 +3,7 @@
 namespace App\Controller;
 
 use App\Entity\Product;
+use App\Entity\Supplier;
 use App\Form\DataImportType;
 use App\Repository\CategoryRepository;
 use App\Repository\ProductRepository;

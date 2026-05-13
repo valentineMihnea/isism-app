@@ -42,10 +42,10 @@
 
     <script>
         const toggleButton = document.getElementById('toggle-password');
+        const passwordField = document.getElementById('password-field');
         
-        if (toggleButton) {
+        if (toggleButton && passwordField) {
             toggleButton.addEventListener('click', function() {
-                const passwordField = this.previousElementSibling;
                 if (passwordField.type === 'password') {
                     passwordField.type = 'text';
                     toggleButton.textContent = 'Hide';
