@@ -1,1 +1,1 @@
-{"version":2,"defects":[],"times":{"App\\Tests\\SmokeTest::testTrue":0.004}}
+{"version":2,"defects":[],"times":{"App\\Tests\\SmokeTest::testTrue":0.004,"App\\Tests\\Algorithm\\CoreAlgorithmsTest::testPurchaseOrderTotalCostCalculation":0.006,"App\\Tests\\Algorithm\\CoreAlgorithmsTest::testPasswordComplexityValidation":0.025,"App\\Tests\\Algorithm\\CoreAlgorithmsTest::testLowStockDetection":0.001,"App\\Tests\\Algorithm\\CoreAlgorithmsTest::testReorderAmountCalculation":0,"App\\Tests\\Algorithm\\CoreAlgorithmsTest::testUserRoleNormalization":0.001}}
